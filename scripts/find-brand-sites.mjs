@@ -1,7 +1,8 @@
 // Finds each brand's own website for lib/brands.json, and saves the confirmed ones to lib/brand-sites-found.json.
 //   node scripts/find-brand-sites.mjs
 // For each brand it tries brandname.com (and brand-name.com for names of several words), and keeps a site only if
-// it opens, isn't a parked "domain for sale" page, names the brand, and looks like a clothing shop. It reads at most
+// it opens, isn't a parked "domain for sale" page, names the brand, and looks like a clothing shop. Once 90% of brands
+// are checked the list counts as complete: a FitCheck brand not in it gets no own-site search instead of a guess. It reads at most
 // the first 150 KB of each home page. Progress is saved as it goes, so a stopped run carries on where it left off.
 import dns from 'node:dns/promises';
 import fs from 'node:fs';
@@ -11,7 +12,28 @@ const PROGRESS = new URL('../.cache/brand-site-check.json', import.meta.url);
 const { brands, words } = JSON.parse(fs.readFileSync(new URL('../lib/brands.json', import.meta.url), 'utf8'));
 // Brands named like ordinary words ("White", "Jacket") match unrelated sites, so they're skipped.
 const WORDS = new Set(words);
-const AT_ONCE = 64;
+const AT_ONCE = 48;
+// Public DNS, at most 40 lookups at a time: thousands at once overwhelm a home router, and its failures
+// would look like "no such site".
+const resolver = new dns.Resolver({ timeout: 4000, tries: 2 });
+resolver.setServers(['1.1.1.1', '8.8.8.8']);
+let lookups = 0;
+const waiting = [];
+async function lookup(domain) {
+  while (lookups >= 40) await new Promise((r) => waiting.push(r));
+  lookups++;
+  try {
+    await resolver.resolve4(domain);
+    return true;
+  } catch (e) {
+    // Only "no such name" means the site doesn't exist; anything else is unknown, and is tried again next run.
+    if (['ENOTFOUND', 'ENODATA', 'ENONAME'].includes(e.code)) return false;
+    return 'error';
+  } finally {
+    lookups--;
+    waiting.shift()?.();
+  }
+}
 const MAX_BYTES = 150_000;
 
 const squash = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');
@@ -42,8 +64,11 @@ async function check(brand) {
   const stems = [...new Set([k, hyphen(brand)])];
   const candidates = [...new Set(['com', 'in', 'co.uk', 'fr', 'de', 'it', 'com.au', 'ca'].flatMap((end) => stems.map((s) => `${s}.${end}`)))];
   // Look up every guess at once (fast), then open only the ones that exist, in order.
-  const exists = await Promise.all(candidates.map((d) => dns.resolve(d).then(() => true, () => dns.resolve(`www.${d}`).then(() => true, () => false))));
-  for (const domain of candidates.filter((_, i) => exists[i]).slice(0, 4)) {
+  const exists = await Promise.all(candidates.map(async (d) => {
+    const bare = await lookup(d);
+    return bare === true ? true : (await lookup(`www.${d}`)) === true ? true : bare === 'error' ? 'error' : false;
+  }));
+  for (const domain of candidates.filter((_, i) => exists[i] === true).slice(0, 4)) {
     try {
       const page = await start(`https://${domain}/`).catch(() => start(`https://www.${domain}/`));
       if (!page) continue;
@@ -58,7 +83,8 @@ async function check(brand) {
       // No such site, or it didn't answer: try the next guess.
     }
   }
-  return null;
+  // A lookup failed, so "no site" isn't certain: leave it for the next run.
+  return exists.includes('error') ? undefined : null;
 }
 
 // Try a few names without saving: node scripts/find-brand-sites.mjs "Gucci,Biba,Sezane"
@@ -75,12 +101,13 @@ const save = () => {
   fs.writeFileSync(PROGRESS, JSON.stringify(progress));
   const sites = Object.fromEntries(Object.entries(progress).filter(([, d]) => d).map(([b, d]) => [b.toLowerCase(), [d]]).sort());
   const checked = Object.keys(progress).length;
-  fs.writeFileSync(OUT, `${JSON.stringify({ note: 'Brands whose own website was found and checked by scripts/find-brand-sites.mjs.', checkedAt: new Date().toISOString().slice(0, 10), checked, complete: checked >= brands.length, sites }, null, 0)}\n`);
+  fs.writeFileSync(OUT, `${JSON.stringify({ note: 'Brands whose own website was found and checked by scripts/find-brand-sites.mjs.', checkedAt: new Date().toISOString().slice(0, 10), checked, unchecked: brands.length - checked, complete: checked >= brands.length * 0.9, sites }, null, 0)}\n`);
 };
 const queue = [...todo];
 await Promise.all(Array.from({ length: AT_ONCE }, async () => {
   for (let b; (b = queue.shift()) !== undefined;) {
-    progress[b] = await check(b);
+    const found = await check(b);
+    if (found !== undefined) progress[b] = found;
     if (++done % 100 === 0) {
       save();
       console.log(`${done}/${todo.length} checked, ${Object.values(progress).filter(Boolean).length} sites found so far`);

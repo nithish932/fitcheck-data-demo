@@ -412,5 +412,7 @@ test("You.com: brands from FitCheck's list are recognised in a search, everyday 
   assert.equal(you.brandIn('levis jeans'), "levi's");
   assert.equal(you.brandIn('red Saint Laurent blazer'), 'saint laurent');
   assert.equal(you.brandIn('free people maxi dress'), 'free people');
+  assert.equal(you.brandIn('justfab boots'), 'just fab', 'typed without the space');
+  assert.deepEqual(you.brandSites('biba'), ['biba.in']);
   for (const t of ['linen shirt', 'little black dress', 'white linen shirt for men', 'denim jacket', 'summer maxi dress']) assert.equal(you.brandIn(t), null, t);
 });
