@@ -114,12 +114,12 @@ test('You.com: brand sites come from the list, or are guessed', () => {
   assert.deepEqual(you.brandSites('Khaité'), ['khaite.com']);
   assert.deepEqual(you.brandSites(''), []);
 });
-test('You.com: price-comparison sites are left out, real shops stay', () => {
+test('You.com: price-comparison sites are kept, but after real shops', async () => {
   const read = (url) => you.toProducts(page(item({ url: `${url}/item/1` })), `${url}/gucci/`, 'us').length;
-  assert.equal(read('https://www.stylight.com'), 0);
-  assert.equal(read('https://www.lyst.co.uk'), 0);
-  assert.equal(read('https://www.fashiola.in'), 0);
-  assert.equal(read('https://www.farfetch.com'), 1);
+  assert.equal(read('https://www.stylight.com'), 1);
+  assert.equal(read('https://www.fashiola.in'), 1);
+  assert.ok(you.isComparison('www.stylight.com') && you.isComparison('https://www.lyst.co.uk/x') && you.isComparison('fashiola.in'));
+  assert.ok(!you.isComparison('www.farfetch.com') && !you.isComparison('myntra.com'));
 });
 test('the search words never ask for both men and women, or repeat a word', () => {
   assert.equal(wording({ sex: 'female', clothingType: 'shirts', color: 'red', brands: 'gucci' }, 'red gucci shirt for men'), 'gucci red shirts for men clothing');
@@ -301,4 +301,29 @@ test('You.com: plain product cards are read, banners and ad trackers are skipped
     ['High Rise Denim Jeans', 1499, null, 'https://shop.in/products/denim-jeans', 'https://shop.in/cdn/denim-jeans.jpg'],
   ]);
   assert.equal(you.toProducts(html.replace(/₹/g, '$'), 'https://shop.in/collections/women', 'in').length, 0, 'prices in another currency are not read');
+});
+
+test('You.com: a search lists real shops first and comparison sites last', async () => {
+  const real = globalThis.fetch;
+  const before = process.env.YOUCOM_KEY;
+  process.env.YOUCOM_KEY = 'k';
+  const shopPage = (host, n) => ({ url: `https://www.${host}/women`, contents: { html: page(...Array.from({ length: n }, (_, i) => item({ name: `${host} dress ${i}`, url: `https://www.${host}/item/${i}`, image: `https://cdn.${host}/${i}.jpg` }))) } });
+  globalThis.fetch = async () => Response.json({ results: { web: [shopPage('stylight.com', 5), shopPage('myntra.com', 5), shopPage('fashiola.in', 5), shopPage('ajio.com', 5), shopPage('nykaa.com', 5)] } });
+  try {
+    const { data } = await you.shopSearch(`ordering test ${process.pid}`, 'us');
+    const sites = data.products.map((p) => new URL(p.productLink).hostname.split('.')[1]);
+    assert.equal(sites.length, 25, 'nothing is dropped');
+    assert.deepEqual([...new Set(sites.slice(0, 15))].sort(), ['ajio', 'myntra', 'nykaa']);
+    assert.deepEqual([...new Set(sites.slice(15))].sort(), ['fashiola', 'stylight']);
+  } finally {
+    globalThis.fetch = real;
+    before === undefined ? delete process.env.YOUCOM_KEY : (process.env.YOUCOM_KEY = before);
+  }
+});
+
+test('You.com: a brand typed in the search is found, longest name first', () => {
+  assert.equal(you.brandIn('gucci shirts'), 'gucci');
+  assert.equal(you.brandIn('red Saint Laurent blazer'), 'saint laurent');
+  assert.equal(you.brandIn('summer dresses'), null);
+  assert.equal(you.brandIn(undefined), null);
 });
