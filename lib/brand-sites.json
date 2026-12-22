@@ -1,0 +1,15 @@
+{
+ "note": "The brand's own shop websites. Brands not listed are guessed as brandname.com.",
+ "sites": {
+  "gucci": ["gucci.com"], "louis vuitton": ["louisvuitton.com"], "chanel": ["chanel.com"], "dior": ["dior.com"], "hermes": ["hermes.com"],
+  "prada": ["prada.com"], "miu miu": ["miumiu.com"], "saint laurent": ["ysl.com"], "ysl": ["ysl.com"], "bottega veneta": ["bottegaveneta.com"],
+  "burberry": ["burberry.com"], "balenciaga": ["balenciaga.com"], "valentino": ["valentino.com"], "celine": ["celine.com"], "loewe": ["loewe.com"],
+  "fendi": ["fendi.com"], "givenchy": ["givenchy.com"], "versace": ["versace.com"], "moncler": ["moncler.com"], "max mara": ["maxmara.com"],
+  "alexander mcqueen": ["alexandermcqueen.com"], "jacquemus": ["jacquemus.com"], "isabel marant": ["isabelmarant.com"], "zimmermann": ["zimmermann.com"],
+  "loro piana": ["loropiana.com"], "brunello cucinelli": ["brunellocucinelli.com"], "the row": ["therow.com"], "toteme": ["toteme.com"], "ganni": ["ganni.com"],
+  "acne studios": ["acnestudios.com"], "hugo boss": ["hugoboss.com"], "boss": ["hugoboss.com"], "ralph lauren": ["ralphlauren.com"], "tommy hilfiger": ["tommy.com"],
+  "calvin klein": ["calvinklein.com"], "h&m": ["hm.com"], "zara": ["zara.com"], "mango": ["mango.com"], "uniqlo": ["uniqlo.com"], "cos": ["cos.com"],
+  "arket": ["arket.com"], "& other stories": ["stories.com"], "massimo dutti": ["massimodutti.com"], "reformation": ["thereformation.com"],
+  "primark": ["primark.com"], "levi's": ["levi.com"], "nike": ["nike.com"], "adidas": ["adidas.com"], "sandro": ["sandro-paris.com"], "maje": ["maje.com"]
+ }
+}

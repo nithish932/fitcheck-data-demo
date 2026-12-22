@@ -1,0 +1,278 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import * as m from '../lib/mappers.mjs';
+import { retryBlocked } from '../lib/cache.mjs';
+import { findRoute, wording } from '../lib/routes.mjs';
+import * as you from '../lib/youcom.mjs';
+import { shape } from '../lib/serpapi.mjs';
+import { applyFilters, readFilters } from '../lib/filters.mjs';
+import { server } from '../server.mjs';
+process.env.CACHE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'fitcheck-test-'));
+test.after(() => fs.rmSync(process.env.CACHE_DIR, { recursive: true, force: true }));
+const load = (f) => JSON.parse(fs.readFileSync(new URL(`./${f}.json`, import.meta.url)));
+
+test('feed products carry the fields the app reads', () => {
+  const list = m.toProducts(load('shop').shopping_results);
+  assert.ok(list.length > 10);
+  for (const p of list) assert.ok(p.title && p.thumbnail && p.source && p.immersiveProductPageToken && p.price > 0 && p.priceWithCurrency);
+});
+test('shoes and resale shops are left out of the feed', () => {
+  const row = { thumbnail: 'x', extracted_price: 1, price: '$1' };
+  assert.equal(m.toProducts([{ ...row, title: 'Leather boots', seller: 'Nike' }, { ...row, title: 'Silk dress', seller: 'Poshmark' }]).length, 0);
+});
+test('product detail has stores, sizes and a working more-stores token', () => {
+  const d = m.toDetail(load('page'));
+  assert.equal(d.stores.totalStores, 3);
+  assert.deepEqual(d.variants.map((v) => v.title), ['Color', 'Size']);
+  assert.equal(m.unpackToken(d.stores.storesNextPageToken).page, 2);
+  assert.equal(m.unpackToken('rubbish'), null);
+});
+test('Lens keeps priced clothes only', () => {
+  const list = m.lensMatches(load('lens1').visual_matches);
+  assert.ok(list.length > 0);
+  for (const x of list) assert.ok(x.priceValue > 0 && !x.priceWithCurrency.includes('*'));
+});
+test('a photo with no prices still gives a garment to search for', () => {
+  const v = load('lensA').visual_matches;
+  assert.equal(m.lensMatches(v).length, 0);
+  assert.match(m.garmentFromTitles(v), /gown|dress/);
+  assert.equal(m.garmentFromTitles([{ title: 'Eiffel Tower' }]), null);
+  assert.equal(m.garmentFromTitles(Array(3).fill({ title: 'A lace gown on the Red-Carpet' })), 'lace gown');
+  assert.equal(m.garmentFromTitles([{ title: 'Sheer red gown' }, { title: 'Met Gala looks' }]), null);
+});
+test('celebrity photos are portrait and not from social sites', () => {
+  const list = m.toCelebrityImages([...load('img').images, { original: { link: 'a', width: 1, height: 2 }, thumbnail: 'a', source: { link: 'https://www.instagram.com/p/1' } }]);
+  assert.ok(list.length > 0 && list.every((i) => i.height > i.width && !i.pageUrl.includes('instagram')));
+});
+test('bad input is refused before a credit is spent', async () => {
+  const no = (r, q) => assert.rejects(async () => findRoute(r, q)(q), (e) => e.status === 400);
+  await no('GET /api/products/search', {});
+  await no('GET /api/products/search', { query: 'a', minPrice: '9', maxPrice: '2' });
+  await no('GET /api/products/feed/trending', { location: 'zz' });
+  await no('GET /api/products/feed/trending', { page: '0' });
+  await no('POST /api/lens/analyze', { imageUrl: 'file:///etc/passwd' });
+  await no('GET /api/products/immersive-detail/more-stores', { nextPageToken: 'x' });
+  const provider = 'you';
+  await no('GET /api/products/search', { provider });
+  await no('GET /api/products/search', { provider, query: 'a', minPrice: '9', maxPrice: '2' });
+  await no('GET /api/products/feed/trending', { provider, location: 'zz' });
+  await no('GET /api/products/immersive-detail', { provider, pageToken: Buffer.from('{"url":"file:///etc/passwd","title":"x","market":"us"}').toString('base64url') });
+  await no('POST /api/lens/analyze', { provider, imageUrl: 'nonsense' });
+});
+const page = (...blocks) => `<meta property="og:site_name" content="Petal &amp; Pup">${blocks.map((b) => `<script type="application/ld+json">${typeof b === 'string' ? b : JSON.stringify(b)}</script>`).join('')}`;
+const item = (o) => ({ '@type': 'Product', name: 'Halsey Midi Dress', url: '/products/halsey', image: '//cdn.shop.com/a.jpg', offers: { price: '1,109.50', priceCurrency: 'USD' }, ...o });
+
+test('You.com: products are read from a shop page, broken blocks are skipped', () => {
+  const list = you.toProducts(page('{broken', { '@type': 'ItemList', itemListElement: [{ item: item() }] }), 'https://shop.com/dresses', 'us');
+  assert.equal(list.length, 1);
+  const [p] = list;
+  assert.deepEqual([p.title, p.source, p.price, p.priceWithCurrency, p.productLink, p.thumbnail], ['Halsey Midi Dress', 'Petal & Pup', 1109.5, '$1,109.50', 'https://shop.com/products/halsey', 'https://cdn.shop.com/a.jpg']);
+});
+test('You.com: wrong currency, no price, shoes, resale and unsafe links are left out', () => {
+  const read = (o, market = 'us', url = 'https://shop.com/') => you.toProducts(page(item(o)), url, market).length;
+  assert.equal(read({}), 1);
+  assert.equal(read({}, 'uk'), 0);
+  assert.equal(read({ offers: { price: '0.00', priceCurrency: 'USD' } }), 0);
+  assert.equal(read({ name: 'Leather boots' }), 0);
+  assert.equal(read({ url: 'javascript:alert(1)' }), 0);
+  assert.equal(read({ url: 'https://ads.example.net/x' }), 0);
+  assert.equal(read({ url: 'https://us.shop.com/x' }, 'us', 'https://www.shop.com/y'), 1);
+  assert.equal(read({ url: 'https://shop.co.uk/x', offers: { price: 9, priceCurrency: 'GBP' } }, 'uk', 'https://www.shop.co.uk/y'), 1);
+  assert.equal(read({}, 'us', 'https://edition.cnn.com/cnn-underscored'), 0);
+  assert.equal(you.toProducts(page(item()).replace('Petal &amp; Pup', 'Poshmark'), 'https://poshmark.com/', 'us').length, 0);
+});
+test('You.com: prices written with a thousands dot are read correctly', () => {
+  const read = (price) => you.toProducts(page(item({ offers: { price, priceCurrency: 'EUR' } })), 'https://shop.com/', 'fr')[0]?.price;
+  assert.deepEqual([1.281, '1.281', '1.281,50', '1,281.50', '29,99', 29.9, 64.999, 1].map(read), [1281, 1281, 1281.5, 1281.5, 29.99, 29.9, 64999, undefined]);
+});
+test('You.com: shop names are written properly', () => {
+  assert.equal(you.shopName('<title>Women&#39;s Jackets | The North Face</title>', 'https://www.thenorthface.com/x'), 'The North Face');
+  assert.equal(you.shopName('', 'https://us.boohoo.com/x'), 'Boohoo');
+});
+test('You.com: accessories are left out, by name or by the shop section', () => {
+  const read = (o) => you.toProducts(page(item(o)), 'https://shop.com/', 'us').length;
+  assert.equal(read({ name: 'Gucci GG Small Shoulder Strap' }), 0);
+  assert.equal(read({ name: 'Essence Classic card case' }), 0);
+  assert.equal(read({ name: 'Re-Web', url: '/shoes/women/re-web' }), 0);
+  assert.equal(read({ name: 'Jackie 1961', category: 'Handbags' }), 0);
+  assert.equal(read({ name: 'Navy wool minidress', url: '/women/ready-to-wear/minidress' }), 1);
+});
+test('You.com: product cards are read when a shop publishes no product data', () => {
+  const card = (name, price, href) => `<li><a href="${href}" aria-label="${name}, ${price}" data-price="1"><div><img alt="x" src="//media.shop.com/${href.length}.jpg"/></div></a></li>`;
+  const html = `<meta property="og:site_name" content="GUCCI">${card('Printed silk shirt', '$1,980', '/us/en/pr/women/shirt-p-1')}${card('GG card case', '$350', '/us/en/pr/women/case-p-2')}${card('Wool coat', '£3,000', '/uk/coat-p-3')}`;
+  const list = you.toProducts(html, 'https://www.gucci.com/us/en/ca/women', 'us');
+  assert.deepEqual(list.map((p) => [p.title, p.price, p.source, p.productLink, p.thumbnail]), [['Printed silk shirt', 1980, 'GUCCI', 'https://www.gucci.com/us/en/pr/women/shirt-p-1', 'https://media.shop.com/25.jpg']]);
+  assert.equal(you.toProducts(page(item()) + html, 'https://www.gucci.com/', 'us').length, 1, 'product data wins when there is some');
+});
+test('You.com: brand sites come from the list, or are guessed', () => {
+  assert.deepEqual(you.brandSites('Gucci'), ['gucci.com']);
+  assert.deepEqual(you.brandSites('Saint Laurent'), ['ysl.com']);
+  assert.deepEqual(you.brandSites('Loewe'), ['loewe.com']);
+  assert.deepEqual(you.brandSites('Khaité'), ['khaite.com']);
+  assert.deepEqual(you.brandSites(''), []);
+});
+test('You.com: price-comparison sites are left out, real shops stay', () => {
+  const read = (url) => you.toProducts(page(item({ url: `${url}/item/1` })), `${url}/gucci/`, 'us').length;
+  assert.equal(read('https://www.stylight.com'), 0);
+  assert.equal(read('https://www.lyst.co.uk'), 0);
+  assert.equal(read('https://www.fashiola.in'), 0);
+  assert.equal(read('https://www.farfetch.com'), 1);
+});
+test('the search words never ask for both men and women, or repeat a word', () => {
+  assert.equal(wording({ sex: 'female', clothingType: 'shirts', color: 'red', brands: 'gucci' }, 'red gucci shirt for men'), 'gucci red shirts for men clothing');
+  assert.equal(wording({ sex: 'male' }, 'linen dress for women'), 'linen dress for women clothing');
+  assert.equal(wording({ sex: 'male' }, 'trending'), 'trending clothing for male');
+});
+test('You.com: a sale price shows the old price and the discount', () => {
+  const offers = { priceCurrency: 'USD', price: 75, priceSpecification: [{ priceType: 'https://schema.org/StrikethroughPrice', price: 100 }] };
+  const [p] = you.toProducts(page(item({ offers })), 'https://shop.com/', 'us');
+  assert.deepEqual([p.price, p.oldPrice, p.tag], [75, 100, '25% OFF']);
+});
+test('You.com: product detail lists sizes with stock, and survives an unreadable page', () => {
+  const p = you.unpackProduct(you.toProducts(page(item()), 'https://shop.com/', 'us')[0].immersiveProductPageToken);
+  const size = (s, a) => ({ '@type': 'Product', size: s, offers: { price: 90, priceCurrency: 'USD', availability: `https://schema.org/${a}` } });
+  const d = you.toDetail(page({ '@type': 'ProductGroup', name: 'Halsey Midi Dress', hasVariant: [size('S', 'InStock'), size('M', 'OutOfStock')] }), p);
+  assert.deepEqual(d.variants[0].items.map((i) => [i.name, i.available]), [['S', true], ['M', false]]);
+  assert.equal(d.stores.stores[0].price, '$90');
+  const blank = you.toDetail(null, p);
+  assert.equal(blank.stores.stores[0].price, '$1,109.50');
+  assert.equal(blank.product.images.length, 1);
+});
+test('You.com: one shop cannot fill the page', () => {
+  const g = (s, n) => Array.from({ length: n }, (_, i) => ({ id: s + i, thumbnail: s + i }));
+  assert.deepEqual(you.mix([g('a', 3), g('b', 1)]).map((p) => p.id), ['a0', 'b0', 'a1', 'a2']);
+});
+test('both providers answer the same routes', () => {
+  for (const r of ['GET /api/products/feed/trending', 'GET /api/celebrity/feeds']) assert.notEqual(findRoute(r, {}), findRoute(r, { provider: 'you' }));
+  assert.equal(findRoute('GET /constructor', {}), null);
+});
+test('SerpApi answers come out in the same shape', () => {
+  const products = m.toProducts(shape.google_shopping(load('serp-shop')).shopping_results);
+  assert.ok(products.length > 10);
+  for (const p of products) assert.ok(p.title && p.thumbnail && p.source && p.immersiveProductPageToken && p.price > 0);
+  assert.ok(products.some((p) => p.oldPrice > p.price && p.oldPriceWithCurrency));
+  const d = m.toDetail(shape.google_product_page(load('serp-imm')));
+  assert.equal(d.product.brand, 'Fashion Nova');
+  assert.equal(d.stores.stores[0].total, '$26.99');
+  assert.ok(d.variants.every((v) => v.items.every((i) => !/^any /i.test(i.name))));
+  assert.ok(m.lensMatches(shape.google_lens(load('serp-lens')).visual_matches).length > 0);
+  assert.ok(m.toCelebrityImages(shape.google_images(load('serp-img')).images).length > 0);
+});
+test('filters: price and brand are strict, colour comes first, sorting wins', () => {
+  const p = (title, price, source = 'Shop', rating = 0) => ({ title, price, source, rating });
+  const list = [p('Blue dress', 50), p('Red dress', 90, 'Zara'), p('Coat', 20, 'ZARA'), p('Top', 70, 'Zara'), p('Navy dress', 30, 'Zara', 5)];
+  const run = (q) => applyFilters(list, readFilters(q)).map((x) => x.title);
+  assert.deepEqual(run({ minPrice: '30', maxPrice: '70' }), ['Blue dress', 'Top', 'Navy dress']);
+  assert.deepEqual(run({ brands: 'zara' }), ['Red dress', 'Coat', 'Top', 'Navy dress']);
+  assert.deepEqual(run({ color: 'blue' }).slice(0, 2), ['Blue dress', 'Navy dress']);
+  assert.deepEqual(run({ color: 'blue', sortBy: 'price_low' }).slice(0, 2), ['Coat', 'Navy dress']);
+  const named = [p('Cashmere jumper', 9), p('H&M jumper', 9), p('Coat', 9, 'H&M'), p('Top', 9, 'hm.com H&M UK'), p('Vest by H&M', 9)];
+  assert.equal(applyFilters(named, readFilters({ brands: 'h&m' })).length, 4);
+  assert.equal(applyFilters(Array(4).fill(p('Tee', 9, 'oldnavy.gap.com')).concat(p('Tee', 9)), readFilters({ brands: 'Old Navy' })).length, 4);
+  assert.throws(() => readFilters({ color: 'nope' }), /Unknown colour/);
+  assert.throws(() => readFilters({ minPrice: '-1' }), /positive/);
+  assert.equal(readFilters({ brands: '<b>H&M</b>' }).brand, 'b H&M b');
+});
+test('every provider is asked exactly the same thing', async () => {
+  const asked = [];
+  const real = globalThis.fetch;
+  const keys = { SERPAPI_KEY: 'k', SEARCHAPI_KEY: 'k', YOUCOM_KEY: 'k' };
+  const before = Object.fromEntries(Object.keys(keys).map((k) => [k, process.env[k]]));
+  Object.assign(process.env, keys);
+  globalThis.fetch = async (url, o) => { asked.push({ ...Object.fromEntries(new URL(url).searchParams), ...(o?.body && JSON.parse(o.body)) }); throw new Error('offline'); };
+  try {
+    const q = { sex: 'female', location: 'uk', color: 'red', clothingType: 'dresses', maxPrice: '99', sortBy: 'price_low', page: '2', brands: `Nobody${process.pid}` };
+    for (const provider of ['serpapi', 'searchapi', 'you']) await assert.rejects(async () => findRoute('GET /api/products/feed/on-sale', { provider })({ ...q, provider }));
+  } finally {
+    globalThis.fetch = real;
+    for (const k in before) before[k] === undefined ? delete process.env[k] : (process.env[k] = before[k]);
+  }
+  const [serp, search, web] = asked;
+  const text = `Nobody${process.pid} red dresses on sale clothing for female`;
+  assert.deepEqual([serp.q, search.q, web.query], [text, text, text]);
+  assert.deepEqual([serp.gl, serp.hl, serp.location, serp.start], ['uk', 'en', 'United Kingdom', '40']);
+  assert.deepEqual([search.gl, search.hl, search.location, search.page], ['uk', 'en', 'United Kingdom', '2']);
+  assert.deepEqual([web.country, web.offset], ['GB', 1]);
+  for (const p of asked) assert.ok(!['price_max', 'sort_by', 'on_sale', 'is_on_sale'].some((k) => k in p));
+  assert.equal(wording({ sex: 'male' }, 'trending'), 'trending clothing for male');
+});
+test('photo scans: You.com hands them to SearchApi, SerpApi keeps its own', async () => {
+  const real = globalThis.fetch;
+  const before = { ...process.env };
+  Object.assign(process.env, { SERPAPI_KEY: 'k', SEARCHAPI_KEY: 'k', YOUCOM_KEY: 'k' });
+  const hosts = {};
+  try {
+    for (const provider of ['you', 'searchapi', 'serpapi']) {
+      globalThis.fetch = async (url) => { hosts[provider] = new URL(url).hostname; throw new Error('offline'); };
+      const imageUrl = `https://example.com/${process.pid}-${provider}.jpg`;
+      await assert.rejects(async () => findRoute('POST /api/lens/analyze', { provider })({ provider, imageUrl }));
+    }
+  } finally {
+    globalThis.fetch = real;
+    for (const n of ['SERPAPI_KEY', 'SEARCHAPI_KEY', 'YOUCOM_KEY']) before[n] === undefined ? delete process.env[n] : (process.env[n] = before[n]);
+  }
+  assert.deepEqual(hosts, { you: 'www.searchapi.io', searchapi: 'www.searchapi.io', serpapi: 'serpapi.com' });
+});
+test('photo scans: a full scan gives results on every provider', async () => {
+  const real = globalThis.fetch;
+  const before = { ...process.env };
+  Object.assign(process.env, { SERPAPI_KEY: 'k', SEARCHAPI_KEY: 'k', YOUCOM_KEY: 'k' });
+  const shop = { results: { web: [{ url: 'https://shop.com/x', contents: { html: page(...Array.from({ length: 12 }, (_, i) => item({ name: `Dress ${i}`, url: `/p/${i}`, image: `https://cdn.shop.com/${i}.jpg` }))) } }] } };
+  const answers = { 'www.searchapi.io': { google_lens: load('lens1'), google_shopping: load('shop') }, 'serpapi.com': { google_lens: load('serp-lens'), google_shopping: load('serp-shop') } };
+  let lens = null;
+  globalThis.fetch = async (url) => {
+    const u = new URL(url);
+    const engine = u.searchParams.get('engine');
+    return Response.json(engine === 'google_lens' && lens ? lens : answers[u.hostname]?.[engine] || shop);
+  };
+  try {
+    for (const [provider, by] of [['you', 'SearchApi'], ['searchapi', 'SearchApi'], ['serpapi', 'SerpApi']]) {
+      const scan = async (name) => (await findRoute('POST /api/lens/analyze', { provider })({ provider, imageUrl: `https://example.com/${process.pid}-${name}-${provider}.jpg` })).body;
+      lens = null;
+      const good = await scan('good');
+      assert.equal(good.scannedBy, by);
+      assert.ok(good.matches.length > 0 && good.matches[0].priceWithCurrency);
+      // Nobody sells it: similar clothes come from the chosen source.
+      lens = { visual_matches: Array(5).fill({ title: 'A lace gown at the gala', source: 'News', link: 'https://news.com' }) };
+      const none = await scan('none');
+      assert.equal(none.similarQuery, 'lace gown');
+      assert.ok(none.similar.length > 0, provider);
+      assert.equal(none.similar[0].source === 'Petal & Pup', provider === 'you');
+    }
+  } finally {
+    globalThis.fetch = real;
+    for (const n of ['SERPAPI_KEY', 'SEARCHAPI_KEY', 'YOUCOM_KEY']) before[n] === undefined ? delete process.env[n] : (process.env[n] = before[n]);
+  }
+});
+test('a blocked search is tried once more, other errors are not', async () => {
+  let n = 0;
+  const blocked = () => { n++; return n === 1 ? Promise.reject(new Error('We could not retrieve results for this search.')) : Promise.resolve('ok'); };
+  assert.equal(await retryBlocked(blocked), 'ok');
+  n = 0;
+  await assert.rejects(retryBlocked(() => { n++; return Promise.reject(new Error('Out of credits')); }));
+  assert.equal(n, 1);
+});
+test('case studies: every number on the page adds up', async () => {
+  const { body: d } = await findRoute('GET /api/demo/case-studies', {})({});
+  assert.equal(d.cases.length, 5);
+  for (const c of d.cases) for (const p of ['serpapi', 'searchapi', 'you']) {
+    const x = c.results[p];
+    assert.equal(x.shops.reduce((n, [, k]) => n + k, 0), x.items);
+    assert.ok(x.own <= x.items && x.examples.length === Math.min(3, x.items), `${c.brand} ${p}`);
+    assert.ok(x.examples.every((e) => e.title && e.price && /^https:/.test(e.photo) && /^https?:/.test(e.link)));
+  }
+});
+test('other sites and hosts cannot use the server', async () => {
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const { port } = server.address();
+  const { request } = await import('node:http');
+  const status = (path, headers) => new Promise((ok) => request({ port, path, headers }, (r) => { r.resume(); ok(r.statusCode); }).end());
+  assert.equal(await status('/', { host: 'evil.com' }), 403);
+  assert.equal(await status('/api/lens/scans', { host: 'localhost', 'sec-fetch-site': 'cross-site' }), 403);
+  assert.equal(await status('/api/lens/scans', { host: 'localhost' }), 200);
+  assert.equal(await status('/.env', { host: 'localhost' }), 404);
+  server.close();
+});

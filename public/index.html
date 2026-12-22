@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FitCheck data demo</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23111'/><path d='M10 8h13M10 16h9M10 8v16' stroke='white' stroke-width='3' fill='none'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Tenor+Sans&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111;--mute:#676767;--line:#dedede;--soft:#f5f5f4;--blush:#f6ede7;--sale:#a3271b;--pad:clamp(16px,4vw,56px);color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-padding-top:120px}
+body{margin:0;background:#fff;color:var(--ink);font:400 15px/1.5 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:"Tenor Sans",Optima,serif;font-weight:400;margin:0;text-wrap:balance;line-height:1.15}
+button,input,select{font:inherit;color:inherit;border-radius:0}
+button{cursor:pointer;background:none;border:0;padding:0}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+img{display:block;max-width:100%}
+
+.demo{background:#ffd84a;color:#1c1700;padding:8px var(--pad);display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center;font-size:14px}
+.demo[data-p=you]{background:#1f7a4a;color:#fff}
+.demo[data-p=serpapi]{background:#b3261e;color:#fff}
+.demo select{background:transparent;border-color:currentColor;font-weight:600;font-size:16px;padding:6px 2px}
+.demo option{background:#fff;color:var(--ink)}
+.demo :focus-visible{outline-color:currentColor}
+.demo p{margin:0;flex:1 1 320px;text-wrap:pretty}
+.demo .cases-link{color:inherit;font-weight:600;white-space:nowrap;text-underline-offset:4px;padding:8px 0}
+.demo .cases-link[aria-current]{text-decoration-thickness:3px}
+.demo .credits{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:0 var(--pad);display:flex;align-items:center;gap:4px 32px;flex-wrap:wrap}
+.logo{font:400 23px/1 "Tenor Sans",Optima,serif;letter-spacing:.02em;text-decoration:none;padding:19px 0}
+nav{display:flex;gap:26px;overflow-x:auto;scrollbar-width:none}
+nav a{text-decoration:none;white-space:nowrap;padding:18px 0 16px;border-bottom:2px solid transparent;color:var(--mute)}
+nav a:hover{color:var(--ink)}
+nav a[aria-current]{color:var(--ink);border-color:var(--ink)}
+.prefs{margin-left:auto;display:flex;gap:18px;align-items:center}
+select{background:#fff;border:0;border-bottom:1px solid var(--ink);padding:7px 2px;max-width:170px}
+
+main{padding:40px var(--pad) 90px;min-height:70vh}
+.head{display:flex;justify-content:space-between;align-items:end;gap:20px 40px;flex-wrap:wrap;margin-bottom:26px}
+h1{font-size:clamp(30px,4.2vw,46px)}
+.head p{margin:8px 0 0;color:var(--mute);max-width:56ch}
+.tabs{display:flex;border:1px solid var(--ink)}
+.tabs button{padding:10px 18px;min-height:44px}
+.tabs button+button{border-left:1px solid var(--ink)}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.btn{background:var(--ink);color:#fff;padding:12px 24px;min-height:46px;font-weight:500}
+.btn:hover{background:#333}
+.btn.line{background:#fff;color:var(--ink);border:1px solid var(--ink)}
+.btn.line:hover{background:var(--soft)}
+.btn:disabled{opacity:.45;cursor:default}
+
+.trace{border-block:1px solid var(--line);margin-bottom:26px;font-size:13px;color:var(--mute)}
+.trace summary{padding:10px 0;cursor:pointer;display:flex;gap:4px 18px;flex-wrap:wrap;list-style:none}
+.trace summary::-webkit-details-marker{display:none}
+.trace b{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+.trace u{margin-left:auto;text-underline-offset:3px}
+.trace pre{margin:0 0 14px;padding:14px;background:var(--soft);color:var(--ink);max-height:340px;overflow:auto;font:12px/1.5 ui-monospace,Menlo,monospace}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,44%),1fr));gap:34px 18px}
+.card{display:flex;flex-direction:column;text-align:left;width:100%;text-decoration:none;min-width:0}
+.card .ph{aspect-ratio:3/4;background:var(--soft);position:relative;overflow:hidden;margin-bottom:11px}
+.card img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;transition:transform .35s ease-out}
+.card .nophoto{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:13px}
+.card:hover img{transform:scale(1.03)}
+.tag{position:absolute;left:0;top:0;background:var(--sale);color:#fff;font-size:12px;font-weight:600;padding:4px 9px}
+.card .store{color:var(--mute);font-size:13px}
+.card .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:1px 0 5px}
+.card .p{font-weight:600;font-variant-numeric:tabular-nums}
+s{font-weight:400;color:var(--mute);margin-left:7px}
+.sale{color:var(--sale)}
+.card .m{font-size:13px;color:var(--mute)}
+.celebs{columns:4 220px;column-gap:14px}
+.celebs button{display:block;width:100%;margin:0 0 18px;break-inside:avoid;text-align:left}
+.celebs img{width:100%;background:var(--soft)}
+.celebs span{display:block;font-size:13px;color:var(--mute);margin-top:6px}
+.celebs button:hover span{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.more{display:flex;justify-content:center;margin-top:44px}
+
+.sk{background:var(--soft);aspect-ratio:3/4;animation:pulse 1.4s ease-in-out infinite alternate}
+@keyframes pulse{to{background:#e9e9e7}}
+.note{padding:44px 0;max-width:54ch}
+.note h2{font-size:23px;margin-bottom:8px}
+.note p{margin:0 0 18px;color:var(--mute)}
+
+.form{display:flex;gap:14px 18px;align-items:end;margin-bottom:18px}
+.form label{flex:1}
+.filters{margin-bottom:26px}
+.filters summary{display:none;padding:12px 0;font-weight:600;cursor:pointer}
+.filters form{display:grid;grid-template-columns:repeat(3,minmax(110px,1fr)) minmax(120px,1.2fr) 100px 100px minmax(150px,1.2fr) auto;gap:14px 18px;align-items:end}
+.filters .clear{height:46px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.filters .clear:disabled{visibility:hidden}
+label{font-size:13px;color:var(--mute);display:block}
+label input,label select{display:block;width:100%;max-width:none;margin-top:3px;color:var(--ink);font-size:16px;height:46px}
+input{border:0;border-bottom:1px solid var(--ink);padding:8px 2px;background:transparent;min-width:0}
+input::placeholder{color:#767676}
+
+.lens{display:grid;grid-template-columns:minmax(250px,340px) minmax(0,1fr);gap:34px clamp(24px,4vw,56px);align-items:start}
+.scan{background:var(--blush);padding:22px;position:sticky;top:88px}
+.scan .frame{aspect-ratio:3/4;background:#fff;margin-bottom:18px;display:grid;place-items:center;overflow:hidden;color:var(--mute);text-align:center}
+.scan .frame img{width:100%;height:100%;object-fit:contain}
+.scan .frame p{padding:20px;margin:0}
+.scan .btn{width:100%;margin-top:16px}
+.scan .via{background:#ffd84a;color:#1c1700;padding:10px 12px;margin:14px 0 0;font-size:13.5px}
+.scan small{display:block;margin-top:14px;color:#5d534d;font-size:13px}
+.picks{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 10px;margin:12px 0 26px}
+.picks button{flex:0 0 78px;aspect-ratio:3/4;background:var(--soft)}
+.picks button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
+.picks img{width:100%;height:100%;object-fit:contain}
+.sub{font-size:23px;margin:0 0 6px}
+.subp{margin:0 0 20px;color:var(--mute)}
+section+section{margin-top:52px}
+
+.case{border-top:1px solid var(--line);padding:34px 0 44px}
+.case h2{font-size:clamp(24px,2.6vw,32px)}
+.case .where{margin:0 0 4px;color:var(--mute)}
+.case .text{margin:10px 0 22px;max-width:68ch}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.src{border:1px solid var(--line);display:flex;flex-direction:column}
+.src h3{font:600 15px/1.4 Figtree,system-ui,sans-serif;padding:9px 16px}
+.red h3{background:#b3261e;color:#fff}.yellow h3{background:#ffd84a;color:#1c1700}.green h3{background:#1f7a4a;color:#fff}
+.src .in{padding:16px;display:flex;flex-direction:column;flex:1}
+.src .big{font:400 46px/1 "Tenor Sans",Optima,serif;font-variant-numeric:lining-nums}
+.src p{margin:4px 0 0}.src .less{color:var(--mute);font-size:14px}
+.src .shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
+.src .shots a{text-decoration:none;font-size:13px;font-variant-numeric:tabular-nums}
+.src .shots span{display:block;aspect-ratio:3/4;background:var(--soft);margin-bottom:5px}
+.src .shots img{width:100%;height:100%;object-fit:contain}
+.src .none{flex:1;display:grid;place-items:center;text-align:center;background:var(--soft);color:var(--mute);margin:16px 0;padding:20px;min-height:120px}
+.src .try{margin-top:auto;text-align:left;text-decoration:underline;text-underline-offset:3px;min-height:32px}
+
+dialog{border:0;padding:0;width:min(1000px,100vw - 32px);max-width:none;max-height:calc(100dvh - 32px);overflow:auto;color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.55)}
+.pd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.pd .pics{background:var(--soft);padding:22px;display:flex;flex-direction:column;gap:12px}
+.pd .main{aspect-ratio:3/4;width:100%;object-fit:contain;mix-blend-mode:multiply}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.thumbs button{width:54px;height:70px;background:#fff}
+.thumbs button[aria-pressed=true]{outline:1px solid var(--ink)}
+.thumbs img{width:100%;height:100%;object-fit:contain}
+.pd .info{padding:30px 32px 36px}
+.pd h2{font-size:26px;margin:4px 44px 10px 0}
+.pd .price{font-size:21px;font-weight:600}
+.pd h3{font-size:18px;margin:28px 0 10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts span{border:1px solid var(--line);padding:6px 12px;font-size:14px}
+.opts .on{border-color:var(--ink)}
+.opts .off{color:#757575;text-decoration:line-through}
+.stores{list-style:none;margin:0;padding:0}
+.stores li{border-top:1px solid var(--line)}
+.stores a{display:grid;grid-template-columns:20px 1fr auto;gap:2px 12px;padding:12px 0;text-decoration:none;align-items:center}
+.stores a:hover b{text-decoration:underline;text-underline-offset:3px}
+.stores b{font-weight:500}
+.stores small{grid-column:2;color:var(--mute);font-size:13px}
+.stores .pr{font-weight:600;font-variant-numeric:tabular-nums}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.x{position:absolute;right:14px;top:14px;width:44px;height:44px;font-size:26px;line-height:1;background:#fff;z-index:1}
+
+@media(min-width:821px) and (max-width:1180px){.filters form{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:820px){
+ header{gap:0 20px}.logo{padding:15px 0 8px}.prefs{gap:12px}
+ nav{order:3;width:100%}nav a{padding:10px 0 11px}
+ main{padding-top:28px}
+ .filters{border-block:1px solid var(--line)}.filters summary{display:block}.filters form{grid-template-columns:1fr 1fr;padding-bottom:18px}
+ .lens{grid-template-columns:minmax(0,1fr)}.scan{position:static}.scan .frame{aspect-ratio:1}
+ .trio{grid-template-columns:minmax(0,1fr)}
+ .pd{grid-template-columns:1fr}.pd .main{aspect-ratio:1}.pd .info{padding:22px 18px 30px}
+ .trace u{margin-left:0}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="demo" id="bar">
+  <select id="provider" aria-label="Data source"><option value="serpapi">SerpApi</option><option value="searchapi">SearchApi</option><option value="you">You.com</option></select>
+  <p id="why"></p>
+  <span class="credits" id="credits"></span>
+  <a class="cases-link" href="#cases">Case studies</a>
+</div>
+<header>
+  <a class="logo" href="#home">FitCheck</a>
+  <nav aria-label="Demos">
+    <a href="#home">Home feed demo</a><a href="#search">Search demo</a><a href="#celebrity">Celebrity demo</a><a href="#lens">Lens demo</a>
+  </nav>
+  <div class="prefs">
+    <select id="sex" aria-label="Shop for"><option value="female">Women</option><option value="male">Men</option></select>
+    <select id="country" aria-label="Country"></select>
+  </div>
+</header>
+<main id="main"></main>
+<dialog id="dialog" aria-label="Product"></dialog>
+
+<script type="module">
+const $ = (s, r = document) => r.querySelector(s);
+const main = $('#main'), dialog = $('#dialog');
+const COUNTRIES = {us:'United States',uk:'United Kingdom',ca:'Canada',au:'Australia',in:'India',ae:'UAE',fr:'France',de:'Germany'};
+const WHY = {
+  serpapi: 'High risk: FitCheck uses this today. It takes everything from Google, and Google is suing it, with a new complaint filed on 10 December 2026.',
+  searchapi: "Risk: everything here is taken from Google. Google is suing SerpApi for doing the same, and SerpApi is suing SearchApi.",
+  you: "Lower risk: products come from the shops’ own pages, not Google Shopping, and we found no lawsuit against You.com.",
+};
+const state = { feed: 'trending', search: null, name: '', lens: null, picks: [], filters: {} };
+try { Object.assign(state, JSON.parse(localStorage.prefs || '{}')); } catch {}
+let run = 0; // Each new view or reload makes older answers stale.
+
+// Small DOM builder: text always goes in as text, never as HTML.
+function el(tag, props = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if (k === 'class') n.className = v;
+    else n.setAttribute(k, v === true ? '' : v);
+  }
+  n.append(...kids.flat().filter((k) => k != null && k !== false));
+  return n;
+}
+const web = (u) => (/^https?:\/\//i.test(u || '') ? u : null);
+const img = (src, alt = '') => {
+  const i = el('img', { src: /^(https?:|data:image\/)/i.test(src || '') ? src : null, alt, loading: 'lazy', referrerpolicy: 'no-referrer' });
+  i.addEventListener('error', () => i.remove(), { once: true });
+  return i;
+};
+let options = { types: { women: [], men: [] }, colours: [], styles: [] };
+const sex = () => $('#sex').value, country = () => $('#country').value, provider = () => $('#provider').value;
+
+async function api(method, path, input) {
+  input = { ...input, provider: provider() };
+  const q = new URLSearchParams(Object.entries(input).filter(([, v]) => v != null && v !== ''));
+  const t = performance.now();
+  let res, body;
+  try {
+    res = await fetch(method === 'GET' ? `${path}?${q}` : path, method === 'GET' ? {} : { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) });
+    body = await res.json();
+  } catch { throw new Error('The demo server is not running. Start it again, then retry.'); }
+  if (!res.ok) throw new Error(body.message || 'The request failed.');
+  const meta = JSON.parse(decodeURIComponent(res.headers.get('x-demo-meta') || '%7B%7D'));
+  if (meta.calls?.length && !meta.cached) credits();
+  return { body, meta, route: `${method} ${path}`, secs: ((performance.now() - t) / 1000).toFixed(1) };
+}
+const youLens = () => provider() === 'you' && location.hash === '#lens';
+async function credits() {
+  const p = youLens() ? 'searchapi' : provider();
+  try {
+    const { left } = await fetch(`/api/demo/status?provider=${p}`).then((r) => r.json());
+    if (p === (youLens() ? 'searchapi' : provider())) $('#credits').textContent = left == null ? '' : `${left} ${youLens() ? 'SearchApi ' : ''}searches left`;
+  } catch {}
+}
+
+function trace(r, count) {
+  const pre = el('pre');
+  const d = el('details', { class: 'trace' },
+    el('summary', {}, el('b', {}, r.route), el('span', {}, r.meta.calls.join('  +  ')), el('span', {}, count),
+      el('span', {}, r.meta.cached ? 'saved result, no credit used' : `live, ${r.secs}s`), el('u', {}, 'View response')), pre);
+  d.addEventListener('toggle', () => { if (d.open && !pre.textContent) pre.textContent = JSON.stringify(r.body, null, 2); });
+  return d;
+}
+const skeleton = (n = 10) => el('div', {}, provider() === 'you' && el('p', { class: 'subp', role: 'status' }, 'Reading the shops’ own pages. The first time can take up to 25 seconds, after that it’s instant.'),
+  el('div', { class: 'grid', 'aria-busy': 'true', 'aria-label': 'Loading' }, Array.from({ length: n }, () => el('div', { class: 'sk' }))));
+const note = (title, text, label, fn) => el('div', { class: 'note', role: 'status' }, el('h2', {}, title), el('p', {}, text), label && el('button', { class: 'btn', onclick: fn }, label));
+const head = (title, text, side) => el('div', { class: 'head' }, el('div', {}, el('h1', {}, title), el('p', {}, text)), side);
+
+const price = (p) => el('span', { class: p.oldPrice ? 'p sale' : 'p' }, p.priceWithCurrency, p.oldPriceWithCurrency && el('s', {}, p.oldPriceWithCurrency));
+const productCard = (p) => {
+  const photo = img(p.thumbnail);
+  const card = el('button', { class: 'card', onclick: () => openProduct(p) },
+  el('span', { class: 'ph' }, photo, p.tag && el('span', { class: 'tag' }, p.tag)),
+  el('span', { class: 'store' }, p.source), el('span', { class: 't' }, p.title), price(p),
+  (p.rating || p.delivery) && el('span', { class: 'm' }, [p.rating && `${p.rating} stars${p.reviews ? ` (${p.reviews.toLocaleString()})` : ''}`, p.delivery].filter(Boolean).join(', ')));
+  // Some shops block their photos on other sites, or an ad blocker does. The product still shows.
+  photo.addEventListener('error', () => photo.replaceWith(el('span', { class: 'nophoto' }, 'Photo unavailable')), { once: true });
+  return card;
+};
+
+const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+/** One row of filters, shared by the home feed and search. Every change reloads the list. */
+function filterBar(apply) {
+  const types = options.types[sex() === 'male' ? 'men' : 'women'];
+  if (!types.includes(state.filters.clothingType)) delete state.filters.clothingType;
+  const f = state.filters;
+  const pick = (name, label, values, none = 'Any') => el('label', {}, label, el('select', { name }, el('option', { value: '' }, none), values.map((v) => {
+    const [value, text] = Array.isArray(v) ? v : [v, cap(v)];
+    return el('option', { value, selected: f[name] === value }, text);
+  })));
+  const clear = el('button', { type: 'button', class: 'clear', onclick: () => { form.reset(); form.querySelectorAll('input,select').forEach((i) => { i.value = ''; }); update(); } }, 'Clear filters');
+  const count = el('span');
+  const read = () => {
+    state.filters = Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, v.trim()]).filter(([, v]) => v));
+    const n = Object.keys(state.filters).length;
+    count.textContent = n ? ` (${n})` : '';
+    clear.disabled = !n;
+  };
+  const update = () => { const before = JSON.stringify(state.filters); read(); if (JSON.stringify(state.filters) !== before) apply(); };
+  const form = el('form', { onsubmit: (e) => { e.preventDefault(); update(); }, onchange: update },
+    pick('clothingType', 'Type', types), pick('color', 'Colour', options.colours), pick('styleType', 'Style', options.styles),
+    el('label', {}, 'Brand', el('input', { name: 'brands', maxlength: 40, value: f.brands, placeholder: 'Any' })),
+    el('label', {}, 'Lowest price', el('input', { name: 'minPrice', type: 'number', min: 0, inputmode: 'numeric', value: f.minPrice, placeholder: 'Any' })),
+    el('label', {}, 'Highest price', el('input', { name: 'maxPrice', type: 'number', min: 1, inputmode: 'numeric', value: f.maxPrice, placeholder: 'Any' })),
+    pick('sortBy', 'Sort by', [['price_low', 'Price, low to high'], ['price_high', 'Price, high to low'], ['rating', 'Top rated']], 'Best match'), clear);
+  read();
+  return el('details', { class: 'filters', open: matchMedia('(min-width:821px)').matches }, el('summary', {}, 'Filters', count), form);
+}
+
+/** Product list with "Load more". Skips products already on screen. */
+async function productList(box, path, input) {
+  const id = ++run, seen = new Set();
+  const top = el('div'), grid = el('div', { class: 'grid' }), foot = el('div', { class: 'more' });
+  const load = async (page) => {
+    const wait = skeleton(page === 1 ? 10 : 5);
+    foot.replaceChildren();
+    page === 1 ? box.replaceChildren(wait) : grid.after(wait);
+    try {
+      const r = await api('GET', path, { ...input, ...state.filters, sex: sex(), location: country(), page });
+      if (id !== run) return;
+      const fresh = r.body.products.filter((p) => !seen.has(p.id) && seen.add(p.id));
+      if (page === 1) {
+        if (!fresh.length) return box.replaceChildren(trace(r, '0 products'), note('No clothes found', Object.keys(state.filters).length ? 'Nothing matches all of these filters. Remove one or widen the price range.' : 'Try a simpler search.'));
+        box.replaceChildren(top, grid, foot);
+        if (path.includes('/feed/')) state.picks = fresh.slice(0, 12).map(({ thumbnail, title }) => ({ thumbnail, title }));
+      }
+      top.replaceChildren(trace(r, `${seen.size} products`));
+      grid.append(...fresh.map(productCard));
+      if (r.body.pagination.hasNextPage && fresh.length) foot.append(el('button', { class: 'btn line', onclick: () => load(page + 1) }, 'Load more'));
+    } catch (e) {
+      if (id !== run) return;
+      const again = note("Products didn't load", e.message, 'Try again', () => load(page));
+      page === 1 ? box.replaceChildren(again) : foot.replaceChildren(again);
+    } finally { wait.remove(); }
+  };
+  await load(1);
+}
+
+const views = {
+  home() {
+    const feeds = { trending: 'Trending', 'new-arrivals': 'New arrivals', 'on-sale': 'On sale' };
+    const box = el('div');
+    const show = (f) => {
+      state.feed = f;
+      tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.f === f));
+      productList(box, `/api/products/feed/${f}`, {});
+    };
+    const tabs = el('div', { class: 'tabs', role: 'group', 'aria-label': 'Feed' }, Object.entries(feeds).map(([f, t]) => el('button', { 'data-f': f, onclick: () => show(f) }, t)));
+    main.replaceChildren(head('Home feed demo', 'The three feeds on the FitCheck home screen. Open any product for its stores, sizes and colours.', tabs), filterBar(() => show(state.feed)), box);
+    show(state.feed);
+  },
+
+  search() {
+    const box = el('div');
+    const go = () => productList(box, '/api/products/search', { query: state.search });
+    const form = el('form', { class: 'form', onsubmit: (e) => { e.preventDefault(); state.search = form.query.value.trim(); if (state.search) go(); } },
+      el('label', {}, 'Search', el('input', { name: 'query', required: true, maxlength: 120, value: state.search, placeholder: 'black satin midi dress' })),
+      el('button', { class: 'btn' }, 'Search'));
+    main.replaceChildren(head('Search demo', 'Product search in the selected country and its currency.'), form, filterBar(() => state.search && go()), box);
+    state.search ? go() : box.replaceChildren(el('div', { class: 'tabs', style: 'width:fit-content;flex-wrap:wrap' },
+      ['linen shirt', 'wool coat', 'satin midi dress'].map((q) => el('button', { onclick: () => { form.query.value = q; form.requestSubmit(); } }, q))));
+  },
+
+  async cases() {
+    const id = ++run;
+    const top = head('Case studies', 'Five searches where You.com reached something FitCheck’s Google data did not. All three sources were asked the same words, in the same country.');
+    main.replaceChildren(top, skeleton(3));
+    const SOURCES = [['serpapi', 'SerpApi', 'red'], ['searchapi', 'SearchApi', 'yellow'], ['you', 'You.com', 'green']];
+    let d;
+    try { d = await fetch('/api/demo/case-studies').then((r) => { if (!r.ok) throw 0; return r.json(); }); }
+    catch { if (id === run) main.replaceChildren(top, note("The case studies didn't load", 'The demo server may be an older copy. Stop it, start it again, then retry.', 'Try again', views.cases)); return; }
+    if (id !== run) return;
+    const tryIt = (c, p) => { $('#provider').value = p; $('#country').value = c.market; $('#sex').value = 'female'; state.filters = { brands: c.brand }; state.feed = 'new-arrivals'; state.picks = []; savePrefs(); bar(); location.hash = 'home'; };
+    const card = (c, [p, name, colour]) => {
+      const x = c.results[p], own = c.lead === 'own';
+      const ownText = `from ${c.brand}’s own shop`;
+      return el('div', { class: `src ${colour}` }, el('h3', {}, name), el('div', { class: 'in' },
+        el('div', { class: 'big' }, String(own ? x.own : x.items)), el('p', {}, own ? ownText : `${c.brand} ${x.items === 1 ? 'item' : 'items'} found`),
+        el('p', { class: 'less' }, own ? `${x.items} ${c.brand} items in total` : `${x.own} ${ownText}`),
+        x.examples.length ? el('div', { class: 'shots' }, x.examples.map((e) => el('a', { href: web(e.link), target: '_blank', rel: 'noopener noreferrer', title: e.title }, el('span', {}, img(e.photo, e.title)), e.price))) : el('p', { class: 'none' }, `No ${c.brand} clothes came back`),
+        x.shops.length > 0 && el('p', { class: 'less', style: 'margin:0 0 12px' }, `Shops: ${x.shops.slice(0, 3).map(([n, k]) => `${n} (${k})`).join(', ')}${x.shops.length > 3 ? ` and ${x.shops.length - 3} more` : ''}`),
+        el('button', { class: 'try', onclick: () => tryIt(c, p) }, `Open in the demo`)));
+    };
+    main.replaceChildren(top,
+      ...d.cases.map((c, i) => el('article', { class: 'case' }, el('p', { class: 'where' }, `${i + 1} of ${d.cases.length}: ${c.brand}, ${c.country}`), el('h2', {}, c.title), el('p', { class: 'text' }, c.text), el('div', { class: 'trio' }, SOURCES.map((s) => card(c, s))))),
+      el('p', { class: 'subp', style: 'margin:22px 0 0;max-width:80ch;font-size:14px' }, `Measured ${new Date(d.measured).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}, first page of women’s new arrivals, after FitCheck’s own clothing filter. Google returns up to 40 items. This demo keeps up to 16 per shop from You.com, so its real numbers can be higher.`));
+  },
+
+  celebrity() {
+    const box = el('div');
+    const load = async () => {
+      const id = ++run;
+      box.replaceChildren(skeleton(8));
+      try {
+        const r = await api('GET', state.name ? '/api/celebrity/images' : '/api/celebrity/feeds', { name: state.name, location: country() });
+        if (id !== run) return;
+        const list = r.body.images;
+        box.replaceChildren(trace(r, `${list.length} photos`), list.length
+          ? el('div', { class: 'celebs' }, list.map((c) => el('button', { onclick: () => scan(c.originalUrl, c.thumbnailUrl) }, img(c.thumbnailUrl, c.title), el('span', {}, `Shop this look (${c.sourceName})`))))
+          : note('No photos found', 'Check the spelling of the name.'));
+      } catch (e) { if (id === run) box.replaceChildren(note("Photos didn't load", e.message, 'Try again', load)); }
+    };
+    const form = el('form', { style: 'display:flex;gap:14px;align-items:end', onsubmit: (e) => { e.preventDefault(); state.name = form.name.value.trim(); load(); } },
+      el('label', {}, 'Celebrity', el('input', { name: 'name', value: state.name, maxlength: 80, placeholder: 'Zendaya' })), el('button', { class: 'btn' }, 'Find looks'));
+    main.replaceChildren(head('Celebrity demo', 'Red carpet photos. Choose one to send it to Lens and shop the look.', form), box);
+    load();
+  },
+
+  lens() {
+    const frame = el('div', { class: 'frame' }), out = el('div');
+    const url = el('input', { name: 'url', type: 'url', required: true, placeholder: 'https://' });
+    const picks = el('div', { class: 'picks' });
+    const preview = (src) => frame.replaceChildren(src ? img(src, 'Photo to scan') : el('p', {}, 'Choose a photo, or paste a link'));
+    const choose = (u, thumb) => {
+      url.value = u; preview(thumb || u);
+      picks.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.u === u));
+    };
+    const go = async () => {
+      const id = ++run;
+      state.lens = { url: url.value, thumb: state.lens?.url === url.value ? state.lens.thumb : null };
+      out.replaceChildren(skeleton(8));
+      try {
+        const r = await api('POST', '/api/lens/analyze', { imageUrl: url.value, gl: country(), sex: sex() });
+        if (id !== run) return;
+        const { matches, similar, similarQuery, totalFound } = r.body;
+        const parts = [trace(r, `${totalFound} matches, ${matches.length} clothes with a price`)];
+        if (matches.length) parts.push(el('section', {}, el('h2', { class: 'sub' }, 'Lens matches'), el('p', { class: 'subp' }, 'Found from the photo itself.'),
+          el('div', { class: 'grid' }, matches.map((m) => el('a', { class: 'card', href: web(m.link), target: '_blank', rel: 'noopener noreferrer' },
+            el('span', { class: 'ph' }, img(m.thumbnail)), el('span', { class: 'store' }, m.source), el('span', { class: 't' }, m.title), el('span', { class: 'p' }, m.priceWithCurrency))))));
+        if (similar.length) parts.push(el('section', {}, el('h2', { class: 'sub' }, 'Similar clothes'),
+          el('p', { class: 'subp' }, `Lens found ${matches.length ? 'only a few' : 'no'} shops selling this, so these come from a ${provider() === 'you' ? 'You.com' : 'Google Shopping'} search for “${similarQuery}”.`),
+          el('div', { class: 'grid' }, similar.map(productCard))));
+        if (parts.length === 1) parts.push(note('No shops found for this photo', `Lens found ${totalFound} pages with this photo or similar ones, but none of them sell the clothes. Shop and catalogue photos work best.`));
+        out.replaceChildren(...parts);
+      } catch (e) { if (id === run) out.replaceChildren(note("The scan didn't work", e.message, 'Try again', go)); }
+    };
+    const form = el('form', { class: 'scan', onsubmit: (e) => { e.preventDefault(); choose(url.value, state.lens?.url === url.value ? state.lens.thumb : null); go(); } },
+      frame, el('label', {}, 'Photo link', url), el('button', { class: 'btn' }, 'Scan this photo'),
+      provider() === 'you' && el('p', { class: 'via' }, 'Photo scans run on SearchApi, because You.com can’t look at photos.'),
+      el('small', {}, `The link is sent to ${provider() === 'serpapi' ? 'SerpApi' : 'SearchApi'}, which passes it to Google Lens.`));
+    url.addEventListener('change', () => preview(web(url.value)));
+    const pickPhoto = (u) => { const i = img(u); i.addEventListener('error', () => setTimeout(() => picks.querySelectorAll('button:not(:has(img))').forEach((b) => b.remove())), { once: true }); return i; };
+    const fill = () => picks.replaceChildren(...state.picks.map(({ thumbnail: u, title: t }) => el('button', { type: 'button', 'data-u': u, 'aria-label': `Use photo: ${t}`, 'aria-pressed': String(url.value === u), onclick: () => choose(u) }, pickPhoto(u))));
+    main.replaceChildren(head('Lens demo', 'Scan a photo to find the same clothes, or similar ones, with prices.'),
+      el('div', { class: 'lens' }, form, el('div', {}, el('h2', { class: 'sub' }, 'Try one of these'), picks, out)));
+    preview();
+    if (state.picks.length) fill();
+    else api('GET', '/api/products/feed/trending', { sex: sex(), location: country() }).then((r) => { state.picks = r.body.products.slice(0, 12).map(({ thumbnail, title }) => ({ thumbnail, title })); fill(); }).catch(() => picks.replaceChildren('Sample photos did not load. Paste a photo link instead.'));
+    if (state.lens) { choose(state.lens.url, state.lens.thumb); go(); }
+  },
+};
+
+function scan(url, thumb) {
+  if (dialog.open) dialog.close();
+  state.lens = { url, thumb };
+  location.hash === '#lens' ? show() : (location.hash = 'lens');
+}
+
+const storeRow = (s) => el('li', {}, el('a', { href: web(s.link), target: '_blank', rel: 'noopener noreferrer' },
+  s.logo ? img(s.logo) : el('span'), el('b', {}, s.name), el('span', { class: 'pr' }, s.price),
+  el('small', {}, [s.total && s.total !== s.price && `${s.total} with delivery`, ...s.details.filter((d) => !/^\d(\.\d)?\/5$/.test(d))].filter(Boolean).slice(0, 3).join(', '))));
+
+let opened = 0;
+async function openProduct(p) {
+  const id = ++opened;
+  const close = () => el('button', { class: 'x', 'aria-label': 'Close', onclick: () => dialog.close() }, '×');
+  const frame = (images, info) => {
+    const big = el('img', { class: 'main', src: images[0], alt: p.title, referrerpolicy: 'no-referrer' });
+    big.addEventListener('error', () => { const next = images[images.indexOf(big.getAttribute('src')) + 1]; next ? (big.src = next) : big.remove(); });
+    const thumbs = images.length > 1 && el('div', { class: 'thumbs' }, images.slice(0, 8).map((u, i) => el('button', { 'aria-label': `Photo ${i + 1}`, 'aria-pressed': String(!i), onclick: (e) => {
+      big.src = u; e.currentTarget.parentNode.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b === e.currentTarget)); } }, img(u))));
+    dialog.replaceChildren(close(), el('div', { class: 'pd' }, el('div', { class: 'pics' }, big, thumbs), el('div', { class: 'info' }, info)));
+  };
+  const title = [el('span', { class: 'store' }, p.source), el('h2', {}, p.title), el('div', { class: 'price' }, price(p))];
+  const similar = el('div', { class: 'actions' }, el('button', { class: 'btn', onclick: () => scan(p.thumbnail) }, 'Find similar with Lens'));
+  frame([p.thumbnail], [...title, similar, el('p', { role: 'status' }, 'Loading stores and sizes…')]);
+  if (!dialog.open) dialog.showModal();
+  try {
+    const r = await api('GET', '/api/products/immersive-detail', { pageToken: p.immersiveProductPageToken });
+    if (id !== opened) return;
+    const d = r.body, list = el('ul', { class: 'stores' }, d.stores.stores.map(storeRow)), more = el('div', { class: 'actions' });
+    const addMore = (token) => {
+      const b = el('button', { class: 'btn line' }, 'More stores');
+      b.onclick = async () => {
+        b.disabled = true; b.textContent = 'Loading…';
+        try {
+          const m = await api('GET', '/api/products/immersive-detail/more-stores', { nextPageToken: token, location: country() });
+          list.append(...m.body.stores.map(storeRow));
+          more.replaceChildren();
+          if (m.body.storesNextPageToken) addMore(m.body.storesNextPageToken); else more.append(el('span', { class: 'store' }, 'All stores shown'));
+        } catch (e) { b.disabled = false; b.textContent = 'Try again'; more.append(el('span', { role: 'status' }, e.message)); }
+      };
+      more.replaceChildren(b);
+    };
+    if (d.stores.storesNextPageToken) addMore(d.stores.storesNextPageToken);
+    const images = d.product.images.length ? d.product.images : [p.thumbnail];
+    // With a single shop, its live price replaces the saved one from the list.
+    const live = d.stores.stores[0];
+    if (d.stores.totalStores === 1 && live.price && live.price !== p.priceWithCurrency) title[2] = el('div', { class: 'price' }, price({ priceWithCurrency: live.price, oldPrice: live.original_price, oldPriceWithCurrency: live.original_price }));
+    frame(images, [...title, similar,
+      d.variants.map((v) => [el('h3', {}, v.title), el('div', { class: 'opts' }, v.items.map((o) => el('span', { class: [o.selected && 'on', !o.available && 'off'].filter(Boolean).join(' ') }, o.name)))]).flat(),
+      el('h3', {}, 'Stores'), d.stores.stores.length ? list : el('p', {}, 'No store offers came back for this product.'), more,
+      d.product.description && [el('h3', {}, 'About'), el('p', {}, d.product.description)],
+      el('div', { style: 'margin-top:28px' }, trace(r, `${d.stores.totalStores} ${d.stores.totalStores === 1 ? 'store' : 'stores'}`))].flat());
+  } catch (e) {
+    if (id === opened) frame([p.thumbnail], [...title, similar, note("Stores didn't load", e.message, 'Try again', () => openProduct(p))]);
+  }
+}
+dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+dialog.addEventListener('close', () => opened++);
+
+function show() {
+  const name = views[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
+  document.querySelectorAll('nav a, .cases-link').forEach((a) => a.hash === `#${name}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  run++; scrollTo(0, 0); bar(); views[name]();
+}
+$('#country').append(...Object.entries(COUNTRIES).map(([c, n]) => el('option', { value: c }, n)));
+$('#country').value = COUNTRIES[state.country] ? state.country : 'us';
+$('#sex').value = state.sex === 'male' ? 'male' : 'female';
+$('#provider').value = Object.hasOwn(WHY, state.provider) ? state.provider : 'serpapi';
+function savePrefs() { try { localStorage.prefs = JSON.stringify({ country: country(), sex: sex(), provider: provider() }); } catch {} }
+function bar() { $('#bar').dataset.p = provider(); $('#why').textContent = youLens() ? 'You.com can’t look at photos, so SearchApi does the photo scans here, using Google Lens. That part carries SearchApi’s risk.' : WHY[provider()]; credits(); }
+for (const s of [$('#country'), $('#sex'), $('#provider')]) s.addEventListener('change', () => {
+  savePrefs();
+  state.picks = []; show();
+});
+addEventListener('hashchange', show);
+try { options = await fetch('/api/demo/filters').then((r) => r.json()); } catch {}
+show();
+</script>
+</body>
+</html>

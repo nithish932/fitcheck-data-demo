@@ -1,0 +1,692 @@
+{
+ "measured": "2026-12-20",
+ "cases": [
+  {
+   "brand": "H&M",
+   "market": "uk",
+   "country": "United Kingdom",
+   "search": "H&M new clothing for female",
+   "lead": "items",
+   "title": "The search comes back empty",
+   "text": "FitCheck’s search for new H&M clothes finds nothing through SerpApi, and SearchApi finds 3 pieces from one other seller. You.com reads H&M’s own website, so the same search gives real items with prices.",
+   "results": {
+    "serpapi": {
+     "items": 0,
+     "own": 0,
+     "shops": [],
+     "examples": []
+    },
+    "searchapi": {
+     "items": 3,
+     "own": 0,
+     "shops": [
+      [
+       "Aisle-3",
+       3
+      ]
+     ],
+     "examples": [
+      {
+       "title": "Ladies H&M Loose-fit cardigan",
+       "price": "£12.00",
+       "photo": "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcTzdjcmDUFnm-NOrr4-m189VsazABDi5-hyoDXQerSEn9CXAytnUd7Je_3tt5TlZ-BfM6miiDbFcThKvZciKSC1fQrfFqpk8t6UHJCmn7wd30eAr-jXguQ6cQ",
+       "link": "https://www.google.com/search?q=H%26M+new+clothing+for+female&ibp=oshop&prds=headlineOfferDocid:13125050066221883870,imageDocid:9316996812399401602,pvo:3,pvt:a&gl=uk&hl=en&udm=28"
+      },
+      {
+       "title": "Ladies H&M Grey marl Wide tailored trousers",
+       "price": "£15.99",
+       "photo": "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcRUHmUwMfZbdnxmIHWyowWWHPpbfmSAD9RZRHPVyT_NaNyEJkW7RrETpuPNKjVLP3k0k3dteEYUqIXoY0Qp80dF6plPIWyazWFkibUURGcmOuxCeGFZUdVZhA",
+       "link": "https://www.google.com/search?q=H%26M+new+clothing+for+female&ibp=oshop&prds=headlineOfferDocid:4329699358567775319,imageDocid:10614612557773248434,pvo:3,pvt:a&gl=uk&hl=en&udm=28"
+      },
+      {
+       "title": "Ladies H&M Long-sleeved jersey top",
+       "price": "£13.98",
+       "photo": "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcRgRygsMIoyKp-HRRpQsgPqS9qj5VRDQPkeygd98x8yWXohysfXGbmdp_7gj0kgRVcbj_P4MrxND0EWlOaVFblrhPWqVgEPBsxCHiOexpOjaP0Hox0arZhm-w",
+       "link": "https://www.google.com/search?q=H%26M+new+clothing+for+female&ibp=oshop&prds=catalogid:18201094213224503509,gpcid:14195794323697366768,headlineOfferDocid:4651057618483976581,imageDocid:4078260873375254321,pvo:25,pvt:hg&gl=uk&hl=en&udm=28"
+      }
+     ]
+    },
+    "you": {
+     "items": 45,
+     "own": 16,
+     "shops": [
+      [
+       "H&M",
+       16
+      ],
+      [
+       "FASHIOLA",
+       16
+      ],
+      [
+       "Lyst",
+       13
+      ]
+     ],
+     "examples": [
+      {
+       "title": "Slim Straight Regular Waist Ankle Jeans",
+       "price": "£29.99",
+       "photo": "https://image.hm.com/assets/hm/aa/83/aa838e67990cd872d6498ce34f7f33c10debdc66.jpg",
+       "link": "https://www2.hm.com/en_gb/productpage.1370637003.html"
+      },
+      {
+       "title": "Satin shirt",
+       "price": "£17.99",
+       "photo": "https://image.hm.com/assets/hm/a2/0c/a20c70af5d80262b8dee60f9ed6c1a003049847e.jpg",
+       "link": "https://www2.hm.com/en_gb/productpage.1369688003.html"
+      },
+      {
+       "title": "Jacquard-weave barrel trousers",
+       "price": "£37.99",
+       "photo": "https://image.hm.com/assets/hm/ba/11/ba115cdd3d2902e78b8983c23971dfd844120fc1.jpg",
+       "link": "https://www2.hm.com/en_gb/productpage.1376694001.html"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "brand": "Louis Vuitton",
+   "market": "in",
+   "country": "India",
+   "search": "Louis Vuitton new clothing for female",
+   "lead": "own",
+   "title": "Only other sellers, never the brand",
+   "text": "Google’s listings do show Louis Vuitton in India, but every piece is from another seller, such as BlackTree. You.com reads Louis Vuitton’s Indian website directly, with prices in rupees.",
+   "results": {
+    "serpapi": {
+     "items": 21,
+     "own": 0,
+     "shops": [
+      [
+       "BlackTree",
+       17
+      ],
+      [
+       "Tangerine Luxury",
+       2
+      ],
+      [
+       "Wornright",
+       1
+      ],
+      [
+       "chasmastore.in",
+       1
+      ]
+     ],
+     "examples": [
+      {
+       "title": "Louis Vuitton Black/Brown Monogram Leggings Size 38",
+       "price": "₹82,000",
+       "photo": "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcQGW2Zw6Lj17V1C7BGhY5aQ0KOs86pN4ThoOtcWaiR_JirrPZgJ54vH0ZsTT0NvVvOvgTVGt91_Fc_Yf8DibDPPL7tSnFFTxyUemPUKeGXyZIgPFa7TUdd3",
+       "link": "https://www.google.com/search?ibp=oshop&q=Louis Vuitton new clothing for female&prds=catalogid:9850398795748371271,productid:16980098930063199343,headlineOfferDocid:16935782231568118717,imageDocid:17967096769202978357,gpcid:11146657351856414826,mid:576462698327325119,pvt:a&hl=en&gl=in&udm=28"
+      },
+      {
+       "title": "Women Louis Vuitton 3D Monogram Denim Jeans",
+       "price": "₹1,88,805.39",
+       "photo": "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcR-_z6tvyAaqm16FjJBNlQHS_2PPsiIY45uLRtcq6gBvQgpEtNqXLajZDqRA3LRN-BG7CGb32lnqbmGTxEP2Ffxv6MEbSb78j1MKvcFyb1SpqHlT1YmGcHu",
+       "link": "https://www.google.com/search?ibp=oshop&q=Louis Vuitton new clothing for female&prds=catalogid:4479934638514028818,productid:14621504803332977397,headlineOfferDocid:10734927551054231071,imageDocid:13641477043589705287,gpcid:7135784539577592611,mid:576462895445016432,pvt:a&hl=en&gl=in&udm=28"
+      },
+      {
+       "title": "Louis Vuitton Embroidered Signature Crewneck Coral Blush Pink T Shirt",
+       "price": "₹1,37,430",
+       "photo": "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcQ04XWMSV53iyp57cguhWYdu6mYqvRjyJ9la3qvWxoVuYV3VsLO2ev6KmXESYyWelr0Bffo52cuL97LH6FZii-ua7FiihUXq6Hq-cC0LT87XiVIXj5-AgXj8g",
+       "link": "https://www.google.com/search?ibp=oshop&q=Louis Vuitton new clothing for female&prds=productid:12064747681097120758,headlineOfferDocid:12064747681097120758,imageDocid:13542477219326625503,pvt:a&hl=en&gl=in&udm=28"
+      }
+     ]
+    },
+    "searchapi": {
+     "items": 18,
+     "own": 0,
+     "shops": [
+      [
+       "BlackTree",
+       14
+      ],
+      [
+       "Tangerine Luxury",
+       2
+      ],
+      [
+       "Wornright",
+       1
+      ],
+      [
+       "chasmastore.in",
+       1
+      ]
+     ],
+     "examples": [
+      {
+       "title": "Louis Vuitton Black/Brown Monogram Leggings Size 38",
+       "price": "₹82,000",
+       "photo": "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcSJAeZ4kndeZ6Ve5U4bD0IixUwhSsafWTVZf5bPUB54NXlgNRzleWzcFcNGWSLaIT_TflhkZZ3KbFgkgp-f9vb24kfQdKrN4Zv91YZ233ou9T3XWerIewmw",
+       "link": "https://www.google.com/search?q=Louis+Vuitton+new+clothing+for+female&ibp=oshop&prds=catalogid:9850398795748371271,gpcid:11146657351856414826,headlineOfferDocid:16935782231568118717,imageDocid:17967096769202978357,pvo:25,pvt:hg&gl=in&hl=en&udm=28"
+      },
+      {
+       "title": "Women Louis Vuitton 3D Monogram Denim Jeans",
+       "price": "₹1,88,805.39",
+       "photo": "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcRA4XcG1oh9uSoesTFBHySQeQppmpePa9f5jmB0YuxCXcvUXQe6Q6ZNffk-hGjQrw2MG5hmKyFi5TTDHW3eRprR2tM_lzp8nlzGwnYw1AOoyTz2Pt3kHp9_",
+       "link": "https://www.google.com/search?q=Louis+Vuitton+new+clothing+for+female&ibp=oshop&prds=catalogid:4479934638514028818,gpcid:7135784539577592611,headlineOfferDocid:10734927551054231071,imageDocid:13641477043589705287,pvo:25,pvt:hg&gl=in&hl=en&udm=28"
+      },
+      {
+       "title": "Louis Vuitton Embroidered Signature Crewneck Coral Blush Pink T Shirt",
+       "price": "₹1,37,430",
+       "photo": "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcRrpKKlq-YZbJg32tf4fm_uXdRRPFb2vNJs6TxmfMJPcUEx6Fj2jFqRvBHNJeIl_6ZwASzWnqHn7-vSkpSf5xsUhi73XhGTAhqBcZp3e7ey1HCnMQw99FeOuA",
+       "link": "https://www.google.com/search?q=Louis+Vuitton+new+clothing+for+female&ibp=oshop&prds=headlineOfferDocid:17036991660291247784,imageDocid:13542477219326625503,pvo:3,pvt:a&gl=in&hl=en&udm=28"
+      }
+     ]
+    },
+    "you": {
+     "items": 16,
+     "own": 16,
+     "shops": [
+      [
+       "Louis Vuitton",
+       16
+      ]
+     ],
+     "examples": [
+      {
+       "title": "Louis Vuitton x Nazar Mini Skirt",
+       "price": "₹267,000",
+       "photo": "https://in.louisvuitton.com/images/is/image/lv/1/PP_VP_L/louis-vuitton-louis-vuitton-x-nazar-mini-skirt--FVJU05D8Y605_PM2_Front%20view.jpg",
+       "link": "https://in.louisvuitton.com/eng-in/products/louis-vuitton-x-nazar-mini-skirt-nvprod7870162v/1AKUYG"
+      },
+      {
+       "title": "Mirror Charm Tartan Skirt",
+       "price": "₹335,000",
+       "photo": "https://in.louisvuitton.com/images/is/image/lv/1/PP_VP_L/louis-vuitton-mirror-charm-tartan-skirt--FVJB99H1M237_PM2_Front%20view.jpg",
+       "link": "https://in.louisvuitton.com/eng-in/products/mirror-charm-tartan-skirt-nvprod7870157v/1AKVCE"
+      },
+      {
+       "title": "Toggle Detail Wrap Skirt",
+       "price": "₹335,000",
+       "photo": "https://in.louisvuitton.com/images/is/image/lv/1/PP_VP_L/louis-vuitton-toggle-detail-wrap-skirt--FVJU12QWE047_PM2_Front%20view.jpg",
+       "link": "https://in.louisvuitton.com/eng-in/products/toggle-detail-wrap-skirt-nvprod7870163v/1AKUTP"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "brand": "Jacquemus",
+   "market": "fr",
+   "country": "France",
+   "search": "Jacquemus new clothing for female",
+   "lead": "own",
+   "title": "Plenty of items, none from Jacquemus",
+   "text": "Both Google sources find 38 pieces, all from other shops such as Mytheresa. You.com finds a similar number, and 10 of them come straight from jacquemus.com.",
+   "results": {
+    "serpapi": {
+     "items": 38,
+     "own": 0,
+     "shops": [
+      [
+       "BlackTree",
+       11
+      ],
+      [
+       "Mytheresa",
+       10
+      ],
+      [
+       "StyleMe",
+       5
+      ],
+      [
+       "BrandFit 88",
+       3
+      ],
+      [
+       "Base Blu",
+       2
+      ],
+      [
+       "Runway Catalog",
+       2
+      ],
+      [
+       "Jogging",
+       1
+      ],
+      [
+       "Coveti",
+       1
+      ],
+      [
+       "il Duomo luxury shop",
+       1
+      ],
+      [
+       "Sendegaro",
+       1
+      ],
+      [
+       "Italist",
+       1
+      ]
+     ],
+     "examples": [
+      {
+       "title": "Jacquemus Women's The Palmier Dress With Dots",
+       "price": "€1,594.99",
+       "photo": "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcSssC01kDY89xUtVsxNQ1a40V34Wos4Rj4eoCOxEqnvhyWKBl_OnnOY66jCVvh3eWOnRD8R9IQtTmRIKFximjHekIEVZIUS3WRVk67HDEJQpjPgAuAzZdNHJQ",
+       "link": "https://www.google.com/search?ibp=oshop&q=Jacquemus new clothing for female&prds=catalogid:1468791167151211000,productid:5501205286163547042,headlineOfferDocid:6154946732224688182,imageDocid:3509577891646946266,gpcid:8855018247250136749,mid:576462916763370381,pvt:a&hl=en&gl=fr&udm=28"
+      },
+      {
+       "title": "Jacquemus The Agave mini dress",
+       "price": "€1,250.00",
+       "photo": "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcQsdyB-zd_OFcU6rmRyEGBehjw3EAo1JKkmfzMNbH0BbKtP3mfy1TtSUMq6xX1H0mPhjSmPdwaTjj01la8p95cIQUH_oFJ9Nye_MuxOOCjdHHh0G7-W-n3cvA",
+       "link": "https://www.google.com/search?ibp=oshop&q=Jacquemus new clothing for female&prds=catalogid:11114519186321955837,productid:15794240482970902682,headlineOfferDocid:11448409150880431946,imageDocid:2062458082956162353,gpcid:16766531893491507951,mid:576462575949213311,pvt:a&hl=en&gl=fr&udm=28"
+      },
+      {
+       "title": "Jacquemus The Sera Knit Top",
+       "price": "€320.00",
+       "photo": "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcQjo_zAn__1UJ670JIa4fYLRPWTbFHM2ls2axBxjiVN_GbgwXvKdpKLeyUcIxmNMmt49fdRhQKA4a4NDXwELzCM6tzmIK673yYm2Pbm9oV0vmQXmZ-EVqmu",
+       "link": "https://www.google.com/search?ibp=oshop&q=Jacquemus new clothing for female&prds=catalogid:4762787721846121503,productid:18176314283214325181,headlineOfferDocid:12272217778802137251,imageDocid:1027235881792412734,gpcid:6407144437156867096,mid:576462783014351735,pvt:a&hl=en&gl=fr&udm=28"
+      }
+     ]
+    },
+    "searchapi": {
+     "items": 38,
+     "own": 0,
+     "shops": [
+      [
+       "Mytheresa",
+       13
+      ],
+      [
+       "BlackTree",
+       10
+      ],
+      [
+       "StyleMe",
+       4
+      ],
+      [
+       "BrandFit 88",
+       3
+      ],
+      [
+       "Base Blu",
+       2
+      ],
+      [
+       "Runway Catalog",
+       2
+      ],
+      [
+       "Jogging",
+       1
+      ],
+      [
+       "Coveti",
+       1
+      ],
+      [
+       "il Duomo luxury shop",
+       1
+      ],
+      [
+       "Sendegaro",
+       1
+      ]
+     ],
+     "examples": [
+      {
+       "title": "Jacquemus Women's The Palmier Dress With Dots",
+       "price": "€1,594.99",
+       "photo": "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcSssC01kDY89xUtVsxNQ1a40V34Wos4Rj4eoCOxEqnvhyWKBl_OnnOY66jCVvh3eWOnRD8R9IQtTmRIKFximjHekIEVZIUS3WRVk67HDEJQpjPgAuAzZdNHJQ",
+       "link": "https://www.google.com/search?q=Jacquemus+new+clothing+for+female&ibp=oshop&prds=catalogid:1468791167151211000,gpcid:8855018247250136749,headlineOfferDocid:6154946732224688182,imageDocid:3509577891646946266,pvo:25,pvt:hg&gl=fr&hl=en&udm=28"
+      },
+      {
+       "title": "Jacquemus The Agave mini dress",
+       "price": "€1,250.00",
+       "photo": "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcQsdyB-zd_OFcU6rmRyEGBehjw3EAo1JKkmfzMNbH0BbKtP3mfy1TtSUMq6xX1H0mPhjSmPdwaTjj01la8p95cIQUH_oFJ9Nye_MuxOOCjdHHh0G7-W-n3cvA",
+       "link": "https://www.google.com/search?q=Jacquemus+new+clothing+for+female&ibp=oshop&prds=catalogid:11114519186321955837,gpcid:16766531893491507951,headlineOfferDocid:11448409150880431946,imageDocid:2062458082956162353,pvo:25,pvt:hg&gl=fr&hl=en&udm=28"
+      },
+      {
+       "title": "Jacquemus The Sera Knit Top",
+       "price": "€320.00",
+       "photo": "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcQjo_zAn__1UJ670JIa4fYLRPWTbFHM2ls2axBxjiVN_GbgwXvKdpKLeyUcIxmNMmt49fdRhQKA4a4NDXwELzCM6tzmIK673yYm2Pbm9oV0vmQXmZ-EVqmu",
+       "link": "https://www.google.com/search?q=Jacquemus+new+clothing+for+female&ibp=oshop&prds=catalogid:4762787721846121503,gpcid:6407144437156867096,headlineOfferDocid:12272217778802137251,imageDocid:1027235881792412734,pvo:25,pvt:hg&gl=fr&hl=en&udm=28"
+      }
+     ]
+    },
+    "you": {
+     "items": 40,
+     "own": 10,
+     "shops": [
+      [
+       "FASHIOLA",
+       16
+      ],
+      [
+       "Wethenew",
+       14
+      ],
+      [
+       "Jacquemus",
+       10
+      ]
+     ],
+     "examples": [
+      {
+       "title": "The Colombe dress",
+       "price": "€850",
+       "photo": "https://www.jacquemus.com/dw/image/v2/BJFJ_PRD/on/demandware.static/-/Sites-master-jacquemus/default/dw3de7d53e/26HDRW00862AW00351100_06.jpg?sw=881&q=100",
+       "link": "https://www.jacquemus.com/en_fr/the-colombe-dress/DRW00862AW00351100.html"
+      },
+      {
+       "title": "The Drap top",
+       "price": "€450",
+       "photo": "https://www.jacquemus.com/dw/image/v2/BJFJ_PRD/on/demandware.static/-/Sites-master-jacquemus/default/dw07e48114/26HTOW00949AW00780100_06.jpg?sw=881&q=100",
+       "link": "https://www.jacquemus.com/en_fr/the-drap-top/TOW00949AW00780100.html"
+      },
+      {
+       "title": "The Citta shirt",
+       "price": "€450",
+       "photo": "https://www.jacquemus.com/dw/image/v2/BJFJ_PRD/on/demandware.static/-/Sites-master-jacquemus/default/dwdc10f95f/26HSHW00570AW00351100_06.jpg?sw=881&q=100",
+       "link": "https://www.jacquemus.com/en_fr/the-citta-shirt/SHW00570AW00351100.html"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "brand": "Isabel Marant",
+   "market": "fr",
+   "country": "France",
+   "search": "Isabel Marant new clothing for female",
+   "lead": "own",
+   "title": "Same number, different shops",
+   "text": "All three find 37 pieces. Google’s come from shops such as Coveti and Shopbop. You.com’s include 5 from Isabel Marant’s own website, plus the Paris department store Printemps.",
+   "results": {
+    "serpapi": {
+     "items": 37,
+     "own": 0,
+     "shops": [
+      [
+       "Coveti",
+       9
+      ],
+      [
+       "Shopbop",
+       8
+      ],
+      [
+       "Mytheresa",
+       6
+      ],
+      [
+       "BlackTree",
+       4
+      ],
+      [
+       "Podiums",
+       3
+      ],
+      [
+       "StyleMe",
+       2
+      ],
+      [
+       "Splash Boutiques",
+       2
+      ],
+      [
+       "Ygreque",
+       1
+      ],
+      [
+       "workshop.co.nz",
+       1
+      ],
+      [
+       "The Mint Company",
+       1
+      ]
+     ],
+     "examples": [
+      {
+       "title": "ISABEL MARANT Aurora shirt",
+       "price": "€350.00",
+       "photo": "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcTbC8c4xPsTp_Lnvi4TO7rt6B6Dv_fkioPx3SNUbFJSrXx87TDyA_N7eGMYI4A33-QTLYQGrPSN9FX4Vbx6sy743hql30n9jncmbpEty5Du5RdRlFoBnpxnpw",
+       "link": "https://www.google.com/search?ibp=oshop&q=Isabel Marant new clothing for female&prds=catalogid:74384519192822847,productid:8604571050663103766,headlineOfferDocid:12973362278400205844,imageDocid:15836097806934619793,gpcid:11952293055781082145,mid:576462845716866303,pvt:a&hl=en&gl=fr&udm=28"
+      },
+      {
+       "title": "Women Isabel Marant Kubra ramie blouse",
+       "price": "€1,217.97",
+       "photo": "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcRGzKwA6bhIG_Pm2e0wsi0v4FTOA0RhCTLO-x0si0de0wmZ3rEHwQtZ6RcFI57Z2cm9i3_IqduAziHooR0SjJk2zceFgu5G6yaTZd2k7HLvquk_Onw3DgSh",
+       "link": "https://www.google.com/search?ibp=oshop&q=Isabel Marant new clothing for female&prds=catalogid:277740454925988158,productid:158491993506490705,headlineOfferDocid:16284427108051818830,imageDocid:5558650646153677372,gpcid:17528283489879327789,mid:576462917833692417,pvt:a&hl=en&gl=fr&udm=28"
+      },
+      {
+       "title": "Isabel Marant Women's Caliya Ruffled-Sleeve Cotton T-shirt",
+       "price": "€275.00",
+       "photo": "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcSx8yNs64LQkooM9-hXgumOiwB93tY8N3aAQ5YnynK_C0wjPm0l6ExUZSPzlcfnDr_L88TJ8BxqWEeP-n0B6l3sBsbbjMjY8ZqpDUIjJAmP53zTi6wfeTh1ig",
+       "link": "https://www.google.com/search?ibp=oshop&q=Isabel Marant new clothing for female&prds=catalogid:12297016396102530394,productid:5318290738621618238,headlineOfferDocid:9850797462983310179,imageDocid:5967583133633962883,gpcid:15229243846777426202,mid:576462917390098597,pvt:a&hl=en&gl=fr&udm=28"
+      }
+     ]
+    },
+    "searchapi": {
+     "items": 37,
+     "own": 0,
+     "shops": [
+      [
+       "Coveti",
+       10
+      ],
+      [
+       "Shopbop",
+       10
+      ],
+      [
+       "Mytheresa",
+       6
+      ],
+      [
+       "BlackTree",
+       4
+      ],
+      [
+       "StyleMe",
+       2
+      ],
+      [
+       "Ygreque",
+       1
+      ],
+      [
+       "Podiums",
+       1
+      ],
+      [
+       "Splash Boutiques",
+       1
+      ],
+      [
+       "workshop.co.nz",
+       1
+      ],
+      [
+       "The Mint Company",
+       1
+      ]
+     ],
+     "examples": [
+      {
+       "title": "ISABEL MARANT Aurora shirt",
+       "price": "€350.00",
+       "photo": "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcTbC8c4xPsTp_Lnvi4TO7rt6B6Dv_fkioPx3SNUbFJSrXx87TDyA_N7eGMYI4A33-QTLYQGrPSN9FX4Vbx6sy743hql30n9jncmbpEty5Du5RdRlFoBnpxnpw",
+       "link": "https://www.google.com/search?q=Isabel+Marant+new+clothing+for+female&ibp=oshop&prds=catalogid:74384519192822847,gpcid:11952293055781082145,headlineOfferDocid:12973362278400205844,imageDocid:15836097806934619793,pvo:25,pvt:hg&gl=fr&hl=en&udm=28"
+      },
+      {
+       "title": "Women Isabel Marant Kubra ramie blouse",
+       "price": "€1,217.97",
+       "photo": "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcRGzKwA6bhIG_Pm2e0wsi0v4FTOA0RhCTLO-x0si0de0wmZ3rEHwQtZ6RcFI57Z2cm9i3_IqduAziHooR0SjJk2zceFgu5G6yaTZd2k7HLvquk_Onw3DgSh",
+       "link": "https://www.google.com/search?q=Isabel+Marant+new+clothing+for+female&ibp=oshop&prds=catalogid:277740454925988158,gpcid:17528283489879327789,headlineOfferDocid:16284427108051818830,imageDocid:5558650646153677372,pvo:25,pvt:hg&gl=fr&hl=en&udm=28"
+      },
+      {
+       "title": "Isabel Marant Women's Caliya Ruffled-Sleeve Cotton T-shirt",
+       "price": "€275.00",
+       "photo": "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcSx8yNs64LQkooM9-hXgumOiwB93tY8N3aAQ5YnynK_C0wjPm0l6ExUZSPzlcfnDr_L88TJ8BxqWEeP-n0B6l3sBsbbjMjY8ZqpDUIjJAmP53zTi6wfeTh1ig",
+       "link": "https://www.google.com/search?q=Isabel+Marant+new+clothing+for+female&ibp=oshop&prds=catalogid:12297016396102530394,gpcid:15229243846777426202,headlineOfferDocid:9850797462983310179,imageDocid:5967583133633962883,pvo:25,pvt:hg&gl=fr&hl=en&udm=28"
+      }
+     ]
+    },
+    "you": {
+     "items": 37,
+     "own": 5,
+     "shops": [
+      [
+       "Printemps",
+       16
+      ],
+      [
+       "fortheweek",
+       16
+      ],
+      [
+       "Isabel Marant",
+       5
+      ]
+     ],
+     "examples": [
+      {
+       "title": "Lou Top",
+       "price": "€420",
+       "photo": "https://intl.isabelmarant.com/cdn/shop/files/26AHT0179FC-D3J16E-08SI-A.jpg?v=1777518279",
+       "link": "https://intl.isabelmarant.com/products/ht0179fcd3j16e08si-lou-top-silver?variant=52394711580896"
+      },
+      {
+       "title": "Kelaya Sweater",
+       "price": "€350",
+       "photo": "https://isabelmarant.com/cdn/shop/files/26APU0039FD-D3L19E-01BK-A.jpg?v=1777518367",
+       "link": "https://isabelmarant.com/en/products/pu0039fdd3l19e01bk-kelaya-sweater-black?variant=57113849954677"
+      },
+      {
+       "title": "Silka Jeans",
+       "price": "€395",
+       "photo": "https://intl.isabelmarant.com/cdn/shop/files/26APA0802FA-D3H06E-02FK-A.jpg?v=1796875422",
+       "link": "https://intl.isabelmarant.com/products/pa0802fad3h06e02fk-silka-jeans-black?variant=52396719177952"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "brand": "Mango",
+   "market": "uk",
+   "country": "United Kingdom",
+   "search": "Mango new clothing for female",
+   "lead": "items",
+   "title": "A thin shelf",
+   "text": "SerpApi finds 2 Mango pieces. SearchApi finds 8, including 3 from Mango itself. You.com finds 38 at Very, Next and Lyst. It didn’t reach Mango’s own website, so this one is about choice, not going direct.",
+   "results": {
+    "serpapi": {
+     "items": 2,
+     "own": 0,
+     "shops": [
+      [
+       "Fashion World",
+       2
+      ]
+     ],
+     "examples": [
+      {
+       "title": "Woman Mango Handmade Wool Coat",
+       "price": "£140.00",
+       "photo": "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcSiSCadc3zjVuiwUAypO5ip3RYZKGBHhsAPBztlNKixkOCXhjQa1YeehqDjPg3Oc_MQ_qRmadcZOH2pqKqj3Gq3oLjNdzhNVNSMqjltwsuXrHkWqdPANR0ycw",
+       "link": "https://www.google.com/search?ibp=oshop&q=Mango new clothing for female&prds=catalogid:3597082920106764210,productid:7644980426582193690,headlineOfferDocid:6334756710692075334,imageDocid:14376606988877392739,rds:PC_3459203648797047064|PROD_PC_3459203648797047064,gpcid:3459203648797047064,mid:576462901865148144,pvt:a&hl=en&gl=uk&udm=28"
+      },
+      {
+       "title": "Brown Mango Coat Eye",
+       "price": "£110.00",
+       "photo": "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcRTjPrUTGGnRFyaLZuS9cTe-lVk918rCTUHFN7TusUm67Vw8FDWyozAKaUKvG3-Hl--jSZbLFzX6yv7cFr-7DFDh1qRxH2WHeBdII2NHmXLIiXdKqsbC7Qw",
+       "link": "https://www.google.com/search?ibp=oshop&q=Mango new clothing for female&prds=catalogid:4414733613119596590,productid:6170125574679725915,headlineOfferDocid:2391497501201881397,imageDocid:11326094182358158539,rds:PC_16387812779708380045|PROD_PC_16387812779708380045,gpcid:16387812779708380045,mid:576462918712445301,pvt:a&hl=en&gl=uk&udm=28"
+      }
+     ]
+    },
+    "searchapi": {
+     "items": 8,
+     "own": 3,
+     "shops": [
+      [
+       "Fashion World",
+       4
+      ],
+      [
+       "MANGO UK",
+       3
+      ],
+      [
+       "Ambrose Wilson",
+       1
+      ]
+     ],
+     "examples": [
+      {
+       "title": "Mango Midi dress Women",
+       "price": "£55.99",
+       "photo": "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcTFZQf7ih3ae-2pVPzLX2NpzHw0dFhhi7vVobEetqvIVWPCGFpbE-pyVWHIyp5Zd1dtF9Tm5ply7KjSszn5QZuy_wrL7WBhbRf3Hp6uj4KE32g6wJjtnwJohw",
+       "link": "https://www.google.com/search?q=Mango+new+clothing+for+female&ibp=oshop&prds=catalogid:14445572537094216747,gpcid:4663788103006773030,headlineOfferDocid:11264494143714687669,imageDocid:849957617862611194,pvo:25,pvt:hg&gl=uk&hl=en&udm=28"
+      },
+      {
+       "title": "MANGO Fitted coat with faux fur trim",
+       "price": "£149.99",
+       "photo": "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcQqE1AQZ348NktNyXxfXYmTMhX1X-fVLaqXJDEsFYdfZ7jF-umvIjsGtbe5Q--WGrZIGSXVwwc0l3vJvwmNNm8R_n-7jZiRweryneHpZ2jiT5GGNaYjCUQX",
+       "link": "https://www.google.com/search?q=Mango+new+clothing+for+female&ibp=oshop&prds=catalogid:14811152100699640386,gpcid:3675785763802049830,headlineOfferDocid:3068141154044523311,imageDocid:11670969108926755956,pvo:25,pvt:hg&gl=uk&hl=en&udm=28"
+      },
+      {
+       "title": "Mango Short jacket Women",
+       "price": "£109.99",
+       "photo": "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcRWEPxjYVKmR4fAYYyxjiNpqdev5kCH29IfxvnGAxVyns_qv4NGvUHtrh8GCbh3l2uHjPrY86ZV_Q5s5ETyOWUXYixXkKxutYdee7BAc7RgjeHXmJyPAGtQIQ",
+       "link": "https://www.google.com/search?q=Mango+new+clothing+for+female&ibp=oshop&prds=catalogid:15650104264587655251,gpcid:828694065348980368,headlineOfferDocid:18201256434979208128,imageDocid:9953846102583359501,pvo:25,pvt:hg&gl=uk&hl=en&udm=28"
+      }
+     ]
+    },
+    "you": {
+     "items": 38,
+     "own": 0,
+     "shops": [
+      [
+       "VERY",
+       16
+      ],
+      [
+       "Lyst",
+       16
+      ],
+      [
+       "Next",
+       6
+      ]
+     ],
+     "examples": [
+      {
+       "title": "Womens Velvet-Look High Waist Wide Leg Trousers - Red",
+       "price": "£24",
+       "photo": "https://media.very.co.uk/i/very/X9UA9_SQ1_0000000017_RED_MDf",
+       "link": "https://www.very.co.uk/mango-womensnbspvelvet-look-high-waist-wide-leg-trousers-red/1601360606.prd"
+      },
+      {
+       "title": "Mango Charcoal Wool Blend Tailored Long Coat",
+       "price": "£180",
+       "photo": "https://xcdn.next.co.uk/Common/Items/Default/Default/ItemImages/3_4Ratio/Search/Lge/272307.jpg",
+       "link": "https://www.next.co.uk/style/SV370579/272307#272307"
+      },
+      {
+       "title": "Mango Suede-Effect Faux-Fur Jacket",
+       "price": "£119.99",
+       "photo": "https://cdna.lystit.com/photos/mango/4248ad03/733x1024/mango--Suede-Effect-Faux-Fur-Jacket.jpeg",
+       "link": "https://www.lyst.co.uk/clothing/mango-suede-effect-faux-fur-jacket-1/"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}
