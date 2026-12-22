@@ -5,7 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import * as m from '../lib/mappers.mjs';
 import { retryBlocked } from '../lib/cache.mjs';
-import { findRoute, wording } from '../lib/routes.mjs';
+import { findRoute, ownSitesFirst, wording } from '../lib/routes.mjs';
 import * as you from '../lib/youcom.mjs';
 import { shape } from '../lib/serpapi.mjs';
 import { applyFilters, readFilters } from '../lib/filters.mjs';
@@ -275,4 +275,13 @@ test('other sites and hosts cannot use the server', async () => {
   assert.equal(await status('/api/lens/scans', { host: 'localhost' }), 200);
   assert.equal(await status('/.env', { host: 'localhost' }), 404);
   server.close();
+});
+
+test('You.com: the brand site is a priority, other shops still show', () => {
+  const items = (n, shop) => Array.from({ length: n }, (_, i) => ({ id: `${shop}-${i}`, source: shop }));
+  const list = ownSitesFirst(items(50, 'gucci.com'), [...items(20, 'farfetch'), { id: 'gucci.com-0', source: 'farfetch' }], 60);
+  assert.deepEqual(list.slice(0, 30).map((p) => p.source), Array(30).fill('gucci.com'), 'brand site first');
+  assert.deepEqual(list.slice(30, 50).map((p) => p.source), Array(20).fill('farfetch'), 'other shops inside the first page');
+  assert.equal(list.length, 70, 'nothing dropped but the repeat');
+  assert.deepEqual(ownSitesFirst([], items(3, 'myntra')).map((p) => p.id), ['myntra-0', 'myntra-1', 'myntra-2']);
 });
