@@ -354,3 +354,23 @@ test('You.com: products in another currency are kept after local ones, and a pri
     before === undefined ? delete process.env.YOUCOM_KEY : (process.env.YOUCOM_KEY = before);
   }
 });
+
+test('You.com: with a brand searched, the brand site and official retailers come first, copies and others after', async () => {
+  const real = globalThis.fetch;
+  const before = process.env.YOUCOM_KEY;
+  process.env.YOUCOM_KEY = 'k';
+  const shop = (url, name, currency = 'USD') => ({ url, contents: { html: page(...[0, 1, 2].map((i) => item({ name: `${name} ${i}`, url: `${url}/item/${i}`, image: `${url}/${i}.jpg`, offers: { price: '500', priceCurrency: currency } }))) } });
+  const web = [shop('https://www.sharkshirts.in/men', 'Gucci Red T-Shirt', 'INR'), shop('https://www.veromoda.in/men', 'Dark Red Graphic Shirt', 'INR'),
+    shop('https://www.fashiola.in/gucci', 'Gucci red silk shirt', 'INR'), shop('https://www.net-a-porter.com/en-us/gucci', 'Gucci logo shirt'), shop('https://www.gucci.com/us/en/ca/men', 'Gucci silk shirt')];
+  globalThis.fetch = async () => Response.json({ results: { web } });
+  try {
+    const q = { provider: 'you', sex: 'male', location: 'in', query: `Gucci red shirt ${process.pid}` };
+    const { body } = await findRoute('GET /api/products/search', q)(q);
+    const order = [...new Set(body.products.map((p) => new URL(p.productLink).hostname.replace('www.', '')))];
+    assert.deepEqual(order, ['gucci.com', 'net-a-porter.com', 'sharkshirts.in', 'veromoda.in', 'fashiola.in']);
+    assert.equal(body.products.length, 15, 'nothing is removed');
+  } finally {
+    globalThis.fetch = real;
+    before === undefined ? delete process.env.YOUCOM_KEY : (process.env.YOUCOM_KEY = before);
+  }
+});

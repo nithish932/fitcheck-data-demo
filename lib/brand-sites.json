@@ -1,5 +1,7 @@
 {
  "note": "The brand's own shop websites. Brands not listed are guessed as brandname.com.",
+ "retailers_note": "Official luxury retailers. With a brand searched, their items of that brand come right after the brand's own site.",
+ "retailers": ["farfetch.com", "net-a-porter.com", "mrporter.com", "theoutnet.com", "mytheresa.com", "matchesfashion.com", "ssense.com", "saksfifthavenue.com", "neimanmarcus.com", "bergdorfgoodman.com", "nordstrom.com", "bloomingdales.com", "bloomingdales.ae", "harrods.com", "selfridges.com", "harveynichols.com", "libertylondon.com", "brownsfashion.com", "luisaviaroma.com", "24s.com", "yoox.com", "modaoperandi.com", "galerieslafayette.com", "printemps.com", "kadewe.de", "breuninger.com", "lanecrawford.com", "davidjones.com", "holtrenfrew.com", "ounass.ae", "ounass.com", "levelshoes.com", "tatacliq.com", "forwardbyelyse.com", "fwrd.com", "revolve.com", "shopbop.com"],
  "sites": {
   "gucci": ["gucci.com"], "louis vuitton": ["louisvuitton.com"], "chanel": ["chanel.com"], "dior": ["dior.com"], "hermes": ["hermes.com"],
   "prada": ["prada.com"], "miu miu": ["miumiu.com"], "saint laurent": ["ysl.com"], "ysl": ["ysl.com"], "bottega veneta": ["bottegaveneta.com"],
