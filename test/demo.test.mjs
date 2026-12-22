@@ -327,3 +327,30 @@ test('You.com: a brand typed in the search is found, longest name first', () => 
   assert.equal(you.brandIn('summer dresses'), null);
   assert.equal(you.brandIn(undefined), null);
 });
+
+test('You.com: the country a shop page sells to comes from its address', () => {
+  const cases = {
+    'https://www.bonprix.de/kategorie/damen': 'de', 'https://www.next.co.uk/women': 'uk', 'https://www.gucci.com/uk/en_gb/ca/men': 'uk',
+    'https://www.gucci.com/us/en/ca/men': 'us', 'https://shop.mango.com/gb/en/women': 'uk', 'https://www.gucci.com/cz/en_gb/ca/men': null,
+    'https://us.shein.com/trends': 'us', 'https://www.amazon.com/s?k=dress': 'us', 'https://www.zara.com/en-ae/woman': 'ae', 'https://www.amazon.in/x': 'in',
+  };
+  for (const [url, market] of Object.entries(cases)) assert.equal(you.pageMarket(url), market, url);
+});
+
+test('You.com: products in another currency are kept after local ones, and a price limit skips them', async () => {
+  const real = globalThis.fetch;
+  const before = process.env.YOUCOM_KEY;
+  process.env.YOUCOM_KEY = 'k';
+  const shopPage = (url, currency, n) => ({ url, contents: { html: page(...Array.from({ length: n }, (_, i) => item({ name: `Silk dress ${i}`, url: `${url}/item/${i}`, image: `${url}/${i}.jpg`, offers: { price: '199', priceCurrency: currency } }))) } });
+  globalThis.fetch = async () => Response.json({ results: { web: [shopPage('https://www.gucci.com/us/en', 'USD', 3), shopPage('https://www.namshi.ae/women', 'AED', 3)] } });
+  try {
+    const { data } = await you.shopSearch(`currency test ${process.pid}`, 'ae');
+    assert.deepEqual(data.products.map((p) => [new URL(p.productLink).hostname.split('.')[1], !!p.foreign, p.priceWithCurrency.slice(0, 3)]).map((x) => x.join(' ')),
+      ['namshi false AED', 'namshi false AED', 'namshi false AED', 'gucci true USD', 'gucci true USD', 'gucci true USD']);
+    const { applyFilters } = await import('../lib/filters.mjs');
+    assert.equal(applyFilters(data.products, { max: 100000 }).length, 3);
+  } finally {
+    globalThis.fetch = real;
+    before === undefined ? delete process.env.YOUCOM_KEY : (process.env.YOUCOM_KEY = before);
+  }
+});
