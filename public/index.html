@@ -557,7 +557,8 @@ async function openProduct(p) {
           const m = await api('GET', '/api/products/immersive-detail/more-stores', { nextPageToken: token, location: country() });
           list.append(...m.body.stores.map(storeRow));
           more.replaceChildren();
-          if (m.body.storesNextPageToken) addMore(m.body.storesNextPageToken); else more.append(el('span', { class: 'store' }, 'All stores shown'));
+          if (m.body.storesNextPageToken) addMore(m.body.storesNextPageToken);
+          else more.append(el('span', { class: 'store' }, m.body.stores.length ? (provider() === 'you' ? 'Other shops matched by name, closest first' : 'All stores shown') : 'No other shops found selling this item'));
         } catch (e) { b.disabled = false; b.textContent = 'Try again'; more.append(el('span', { role: 'status' }, e.message)); }
       };
       more.replaceChildren(b);

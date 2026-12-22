@@ -389,3 +389,11 @@ test("image queries match FitCheck's backend word for word (Shehzad's examples)"
   assert.throws(() => Q.fashionWeekSearch({ location: 'us', year: '26' }), /Year/);
   assert.equal(shorterImageQuery('Zendaya red carpet full body image recent'), 'Zendaya red carpet');
 });
+
+test('You.com: "More stores" matches the same item by name', () => {
+  assert.ok(you.sameItem('Web-trim polo shirt', 'Gucci Web-trim Polo Shirt'));
+  assert.ok(you.sameItem('Embroidered cotton piqué polo shirt', 'Cotton pique polo shirt with embroidery'));
+  assert.ok(!you.sameItem('Web-trim polo shirt', 'Linen summer dress'));
+  assert.ok(!you.sameItem('Cotton polo shirt', 'Wool cardigan with pockets', true));
+  assert.ok(you.nameScore('Web-trim polo shirt', 'Gucci Web-trim Polo Shirt') > you.nameScore('Web-trim polo shirt', 'Gucci Web-Stripe Wool Polo Shirt'));
+});
