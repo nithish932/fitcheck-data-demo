@@ -406,3 +406,11 @@ test('You.com: a results page spreads across shops first, and nothing is dropped
   assert.deepEqual([...new Set(list.slice(0, 22).map(shop))], ['zalando', 'otto', 'bonprix', 'gucci'], 'first round: up to 6 per real shop, local before other countries');
   assert.deepEqual([...new Set(list.slice(-4).map(shop))], ['stylight'], 'comparison sites last');
 });
+
+test("You.com: brands from FitCheck's list are recognised in a search, everyday clothing words are not", () => {
+  assert.equal(you.brandIn('biba kurta'), 'biba');
+  assert.equal(you.brandIn('levis jeans'), "levi's");
+  assert.equal(you.brandIn('red Saint Laurent blazer'), 'saint laurent');
+  assert.equal(you.brandIn('free people maxi dress'), 'free people');
+  for (const t of ['linen shirt', 'little black dress', 'white linen shirt for men', 'denim jacket', 'summer maxi dress']) assert.equal(you.brandIn(t), null, t);
+});

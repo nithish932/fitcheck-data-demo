@@ -49,6 +49,8 @@ Keep `.env` private and don't share it. Each search uses your own credit. Result
 - On You.com, accessories such as bags, shoes, wallets and belts are filtered out by name and by the shop's section.
 - With no brand searched, You.com also searches each country's main clothing shops (`lib/country-shops.json`), and a page shows up to 6 products from every shop before any shop's 7th, so it spreads across more shops. Nothing is dropped, only ordered. This costs one more You.com search per results page.
 - With a brand searched, results are ordered by authenticity: the brand's own site, official retailers (`lib/brand-sites.json`), other shops naming the brand, other brands, then comparison sites.
+- Brands come from FitCheck's brand list (`lib/brands.json`, about 22,600 brands), so any of them typed in a search ("biba kurta") or chosen in the Brand filter counts. Brand names that are everyday words ("White", "Little Black Dress") only count from the Brand filter.
+- Each brand's own website comes from `lib/brand-sites.json` (checked by hand), then `lib/brand-sites-found.json` (found by `scripts/find-brand-sites.mjs`, which tries brandname.com and country endings and keeps only real clothing shops). To rebuild the list from a new FitCheck brand file: `node scripts/build-brands.mjs brands.json`, then `node scripts/find-brand-sites.mjs` (about 2.5 hours).
 - "More stores" on a You.com product runs one search for its brand and name, and lists other shops whose item name matches, closest first.
 - You.com's first search can take up to 25 seconds.
 - Change `PORT` in `.env` if 4600 is already in use.
