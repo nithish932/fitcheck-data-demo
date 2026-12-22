@@ -48,6 +48,8 @@ h1{font-size:clamp(30px,4.2vw,46px)}
 .tabs button{padding:10px 18px;min-height:44px}
 .tabs button+button{border-left:1px solid var(--ink)}
 .tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.tabs.many{max-width:100%;overflow-x:auto;scrollbar-width:none}
+.tabs.many button{flex:none;white-space:nowrap}
 .btn{background:var(--ink);color:#fff;padding:12px 24px;min-height:46px;font-weight:500}
 .btn:hover{background:#333}
 .btn.line{background:#fff;color:var(--ink);border:1px solid var(--ink)}
@@ -89,6 +91,9 @@ s{font-weight:400;color:var(--mute);margin-left:7px}
 
 .form{display:flex;gap:14px 18px;align-items:end;margin-bottom:18px}
 .form label{flex:1}
+.imgform{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:end;margin:0 0 18px}
+.imgform label{flex:1 1 140px}
+.imgform .clear{height:46px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .filters{margin-bottom:26px}
 .filters summary{display:none;padding:12px 0;font-weight:600;cursor:pointer}
 .filters form{display:grid;grid-template-columns:repeat(3,minmax(110px,1fr)) minmax(120px,1.2fr) 100px 100px minmax(150px,1.2fr) auto;gap:14px 18px;align-items:end}
@@ -276,6 +281,39 @@ const productCard = (p) => {
   return card;
 };
 
+/**
+ * Photo grid that also checks quality. Each full-size photo is loaded in the background: one that won't load
+ * (many sites block their photos elsewhere) is hidden, a landscape one moves to the end, and the count shows
+ * how many loaded, how many are portrait and how many are at least 1000 pixels tall.
+ */
+function photoGrid(list, stats) {
+  let loaded = 0, failed = 0, portrait = 0, large = 0, queue = [...list.keys()], active = 0;
+  const cards = list.map((c) => el('button', { onclick: () => scan(c.originalUrl, c.thumbnailUrl) }, img(c.thumbnailUrl, c.title), el('span', {}, `Shop this look (${c.sourceName})`)));
+  const show = () => {
+    const done = loaded + failed;
+    stats.textContent = `${list.length} photos · ${done < list.length ? `checking ${done} of ${list.length}… ` : ''}${loaded} load · ${portrait} portrait · ${large} at least 1000px tall${failed ? ` · ${failed} hidden (blocked)` : ''}`;
+  };
+  const next = () => {
+    while (active < 6 && queue.length) {
+      const i = queue.shift(), probe = new Image();
+      active++;
+      probe.referrerPolicy = 'no-referrer';
+      probe.onload = () => {
+        loaded++;
+        if (probe.naturalHeight > probe.naturalWidth) portrait++;
+        else grid.append(cards[i]); // Landscape photos go to the end, like Google's tall-only search.
+        if (probe.naturalHeight >= 1000) large++;
+        active--; show(); next();
+      };
+      probe.onerror = () => { failed++; cards[i].remove(); active--; show(); next(); };
+      probe.src = list[i].originalUrl;
+    }
+  };
+  const grid = el('div', { class: 'celebs' }, cards);
+  show(); next();
+  return grid;
+}
+
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 /** One row of filters, shared by the home feed and search. Every change reloads the list. */
 function filterBar(apply) {
@@ -385,23 +423,57 @@ const views = {
   },
 
   celebrity() {
-    const box = el('div');
+    const TABS = {
+      celebrities: { label: 'Celebrities', feed: '/api/celebrity/feeds', text: 'Red carpet photos from the selected country.' },
+      fashion: { label: 'Fashion week', feed: '/api/celebrity/fashion-week-feed', search: '/api/celebrity/fashion-week/search', text: 'Runway looks. Filter by brand, season, year and city, or type anything. Empty filters are skipped.' },
+      events: { label: 'Events', feed: '/api/celebrity/local-events', text: 'Premieres, award shows and red carpet events in the selected country.' },
+      doppl: { label: 'Doppl', search: '/api/celebrity/images', text: 'One person’s red carpet photos. FitCheck uses the same search for the favourites feed and doppl matches.' },
+      influencers: { label: 'Influencers', feed: '/api/celebrity/local-influencers/feed', search: '/api/celebrity/influencers/search', text: 'Influencers in the selected country, or search one by name.' },
+    };
+    if (!TABS[state.imageTab]) state.imageTab = 'celebrities';
+    state.imageInput ||= {};
+    const box = el('div'), side = el('div'), intro = el('p', { class: 'subp' });
     const load = async () => {
-      const id = ++run;
+      const id = ++run, t = TABS[state.imageTab], input = state.imageInput[state.imageTab] || {};
+      const searching = t.search && Object.values(input).some(Boolean);
+      if (!t.feed && !searching) return box.replaceChildren(note('Enter a name', 'Type a celebrity’s name above to see their red carpet photos.'));
       box.replaceChildren(skeleton(8));
       try {
-        const r = await api('GET', state.name ? '/api/celebrity/images' : '/api/celebrity/feeds', { name: state.name, location: country() });
+        const r = await api('GET', searching ? t.search : t.feed, { ...input, sex: sex(), location: country() });
         if (id !== run) return;
-        const list = r.body.images;
-        box.replaceChildren(trace(r, `${list.length} photos`), list.length
-          ? el('div', { class: 'celebs' }, list.map((c) => el('button', { onclick: () => scan(c.originalUrl, c.thumbnailUrl) }, img(c.thumbnailUrl, c.title), el('span', {}, `Shop this look (${c.sourceName})`))))
-          : note('No photos found', 'Check the spelling of the name.'));
+        const list = r.body.images, stats = el('span');
+        box.replaceChildren(trace(r, stats), list.length
+          ? photoGrid(list, stats)
+          : note('No photos found', searching ? 'Try fewer filters, or check the spelling.' : 'Nothing came back for this country.'));
       } catch (e) { if (id === run) box.replaceChildren(note("Photos didn't load", e.message, 'Try again', load)); }
     };
-    const form = el('form', { style: 'display:flex;gap:14px;align-items:end', onsubmit: (e) => { e.preventDefault(); state.name = form.name.value.trim(); load(); } },
-      el('label', {}, 'Celebrity', el('input', { name: 'name', value: state.name, maxlength: 80, placeholder: 'Zendaya' })), el('button', { class: 'btn' }, 'Find looks'));
-    main.replaceChildren(head('Celebrity demo', 'Red carpet photos. Choose one to send it to Lens and shop the look.', form), box);
-    load();
+    const formFor = (key) => {
+      const t = TABS[key], v = state.imageInput[key] || {};
+      if (!t.search) return null;
+      const submit = (e) => { e.preventDefault(); state.imageInput[key] = Object.fromEntries([...new FormData(e.currentTarget)].map(([k, x]) => [k, x.trim()]).filter(([, x]) => x)); load(); };
+      const clear = () => { state.imageInput[key] = {}; draw(); };
+      const input = (name, label, ph, extra = {}) => el('label', {}, label, el('input', { name, value: v[name], placeholder: ph, maxlength: 80, ...extra }));
+      if (key === 'fashion') return el('form', { class: 'imgform', onsubmit: submit },
+        input('brand', 'Brand', 'Gucci', { maxlength: 40 }),
+        el('label', {}, 'Season', el('select', { name: 'season' }, el('option', { value: '' }, 'Any'), ['Spring', 'Summer', 'Fall', 'Winter', 'Resort', 'Pre-Fall'].map((x) => el('option', { value: x, selected: v.season === x }, x)))),
+        input('year', 'Year', '2026', { type: 'number', min: 1990, max: 2030, inputmode: 'numeric' }),
+        input('city', 'Location', 'Milan', { maxlength: 40 }),
+        input('q', 'Or search anything', 'met gala'),
+        el('button', { class: 'btn' }, 'Search'), Object.keys(v).length > 0 && el('button', { type: 'button', class: 'clear', onclick: clear }, 'Back to feed'));
+      return el('form', { class: 'imgform', onsubmit: submit },
+        input('name', 'Name', key === 'doppl' ? 'Zendaya' : 'Komal Pandey', { required: key === 'doppl' }),
+        el('button', { class: 'btn' }, key === 'doppl' ? 'Find looks' : 'Search'),
+        key !== 'doppl' && Object.keys(v).length > 0 && el('button', { type: 'button', class: 'clear', onclick: clear }, 'Back to feed'));
+    };
+    const tabs = el('div', { class: 'tabs many', role: 'group', 'aria-label': 'Photo feed' });
+    const draw = () => {
+      tabs.replaceChildren(...Object.entries(TABS).map(([k, t]) => el('button', { 'aria-pressed': String(k === state.imageTab), onclick: () => { state.imageTab = k; draw(); } }, t.label)));
+      intro.textContent = TABS[state.imageTab].text;
+      side.replaceChildren(formFor(state.imageTab) || '');
+      load();
+    };
+    main.replaceChildren(head('Celebrity demo', 'The photo feeds in FitCheck, with its own search words. Choose a photo to send it to Lens and shop the look.', tabs), intro, side, box);
+    draw();
   },
 
   lens() {

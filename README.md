@@ -50,6 +50,28 @@ Keep `.env` private and don't share it. Each search uses your own credit. Result
 - You.com's first search can take up to 25 seconds.
 - Change `PORT` in `.env` if 4600 is already in use.
 
+## Photo feeds (Celebrity demo)
+
+Five tabs, each with FitCheck's own search words (from its backend), sent the same way to all three sources:
+
+| Tab | Route | Search words |
+|---|---|---|
+| Celebrities | `/api/celebrity/feeds` | celebrity red carpet fashion {country} full body |
+| Fashion week | `/api/celebrity/fashion-week-feed` | {gender} {country} fashion week runway show full body recent |
+| | `/api/celebrity/fashion-week/search` | {brand} {season} {year} {location} {gender} fashion week runway show full body, empty filters skipped; or {typed words} fashion week runway show full body |
+| Events | `/api/celebrity/local-events` | {country} {gender} celebrities red carpet event premiere award show full length look |
+| Doppl | `/api/celebrity/images` | {name} red carpet full body image recent (also used for favourites and doppl matches) |
+| Influencers | `/api/celebrity/local-influencers/feed` | {gender} INFLUENCERS {country} solo fashion full body |
+| | `/api/celebrity/influencers/search` | {name} Full body solo standing fashion style images recent |
+
+Each tab checks photo quality as it loads: photos that won't load are hidden (many sites block their photos on other sites), landscape photos move to the end, and the count shows how many load, are portrait and are at least 1000 pixels tall. When You.com finds nothing for a long wording, it tries once more without filler words such as "full body image recent".
+
+To check every feed in every country at once:
+
+    node --env-file=.env scripts/image-check.mjs you
+
+Use `searchapi` or `serpapi` instead of `you` to check those; that is 34 paid searches.
+
 ## What's inside
 
 - `public/index.html`: the page
@@ -58,4 +80,5 @@ Keep `.env` private and don't share it. Each search uses your own credit. Result
 - `lib/serpapi.mjs`, `lib/searchapi.mjs`, `lib/youcom.mjs`: one file for each source
 - `lib/mappers.mjs`, `lib/filters.mjs`, `lib/cache.mjs`: FitCheck's fields, the filters and saved results
 - `lib/case-studies.json`: the case study numbers, measured on 20 December 2026
+- `scripts/image-check.mjs`: photo quality for every feed and country
 - `test/`: run with `npm test`. Uses saved samples and no credit

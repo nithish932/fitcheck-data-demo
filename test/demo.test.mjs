@@ -5,7 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import * as m from '../lib/mappers.mjs';
 import { retryBlocked } from '../lib/cache.mjs';
-import { findRoute, ownSitesFirst, wording } from '../lib/routes.mjs';
+import { findRoute, IMAGE_QUERIES, ownSitesFirst, shorterImageQuery, wording } from '../lib/routes.mjs';
 import * as you from '../lib/youcom.mjs';
 import { shape } from '../lib/serpapi.mjs';
 import { applyFilters, readFilters } from '../lib/filters.mjs';
@@ -373,4 +373,19 @@ test('You.com: with a brand searched, the brand site and official retailers come
     globalThis.fetch = real;
     before === undefined ? delete process.env.YOUCOM_KEY : (process.env.YOUCOM_KEY = before);
   }
+});
+
+test("image queries match FitCheck's backend word for word (Shehzad's examples)", () => {
+  const Q = IMAGE_QUERIES;
+  assert.equal(Q.fashionWeekFeed({ sex: 'female', location: 'in' }), 'women India fashion week runway show full body recent');
+  assert.equal(Q.fashionWeekSearch({ sex: 'female', location: 'in', brand: 'Gucci', season: 'Spring', year: '2026', city: 'Milan' }), 'Gucci Spring 2026 Milan women fashion week runway show full body');
+  assert.equal(Q.fashionWeekSearch({ sex: 'male', location: 'us', brand: 'Prada' }), 'Prada men fashion week runway show full body', 'empty filters are skipped');
+  assert.equal(Q.fashionWeekSearch({ sex: 'male', location: 'us', brand: 'Prada', q: 'met gala' }), 'met gala fashion week runway show full body', 'free text');
+  assert.equal(Q.events({ sex: 'female', location: 'in' }), 'India women celebrities red carpet event premiere award show full length look');
+  assert.equal(Q.doppl({ name: 'Zendaya' }), 'Zendaya red carpet full body image recent');
+  assert.equal(Q.influencersFeed({ sex: 'female', location: 'in' }), 'women INFLUENCERS India solo fashion full body');
+  assert.equal(Q.influencerSearch({ name: 'Komal Pandey' }), 'Komal Pandey Full body solo standing fashion style images recent');
+  assert.equal(Q.celebrities({ location: 'ae' }), 'celebrity red carpet fashion United Arab Emirates full body');
+  assert.throws(() => Q.fashionWeekSearch({ location: 'us', year: '26' }), /Year/);
+  assert.equal(shorterImageQuery('Zendaya red carpet full body image recent'), 'Zendaya red carpet');
 });
