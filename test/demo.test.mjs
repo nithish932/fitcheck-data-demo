@@ -285,3 +285,20 @@ test('You.com: the brand site is a priority, other shops still show', () => {
   assert.equal(list.length, 70, 'nothing dropped but the repeat');
   assert.deepEqual(ownSitesFirst([], items(3, 'myntra')).map((p) => p.id), ['myntra-0', 'myntra-1', 'myntra-2']);
 });
+
+test('You.com: plain product cards are read, banners and ad trackers are skipped', () => {
+  const card = (slug, name, price, was = '') => `<div class="card"><a href="/products/${slug}"><img src="//shop.in/cdn/${slug}.jpg" alt="${name}"></a>
+    <a href="/products/${slug}?variant=2"><span>${name}</span><span class=money>₹ ${price}</span>${was && `<s>₹ ${was}</s>`}</a></div>`;
+  const html = `<title>Shop</title><script>var money_format="₹ {{amount}}";</script>
+    <a href="/products/linen-shirt"><img src="//shop.in/cdn/banner.jpg" alt="Sale banner"></a>
+    <a href="/products/x-dress"><img src="https://sponsored-ads.shop.in/imp?x=1" width="1" height="1"></a>
+    ${card('linen-shirt', 'Pure Linen Shirt', '1,280', '2,499')}${card('x-dress', 'Floral Maxi Dress', '999')}${card('denim-jeans', 'High Rise Denim Jeans', '1,499')}
+    ${card('leather-belt', 'Leather Belt', '799')}<a href="/collections/tops">Tops ₹ 499</a>`;
+  const list = you.toProducts(html, 'https://shop.in/collections/women', 'in');
+  assert.deepEqual(list.map((p) => [p.title, p.price, p.oldPrice, p.productLink, p.thumbnail]), [
+    ['Pure Linen Shirt', 1280, 2499, 'https://shop.in/products/linen-shirt', 'https://shop.in/cdn/linen-shirt.jpg'],
+    ['Floral Maxi Dress', 999, null, 'https://shop.in/products/x-dress', 'https://shop.in/cdn/x-dress.jpg'],
+    ['High Rise Denim Jeans', 1499, null, 'https://shop.in/products/denim-jeans', 'https://shop.in/cdn/denim-jeans.jpg'],
+  ]);
+  assert.equal(you.toProducts(html.replace(/₹/g, '$'), 'https://shop.in/collections/women', 'in').length, 0, 'prices in another currency are not read');
+});
