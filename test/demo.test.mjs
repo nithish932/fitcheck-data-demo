@@ -397,3 +397,12 @@ test('You.com: "More stores" matches the same item by name', () => {
   assert.ok(!you.sameItem('Cotton polo shirt', 'Wool cardigan with pockets', true));
   assert.ok(you.nameScore('Web-trim polo shirt', 'Gucci Web-trim Polo Shirt') > you.nameScore('Web-trim polo shirt', 'Gucci Web-Stripe Wool Polo Shirt'));
 });
+
+test('You.com: a results page spreads across shops first, and nothing is dropped', () => {
+  const items = (shop, n, extra = {}) => Array.from({ length: n }, (_, i) => ({ id: `${shop}-${i}`, thumbnail: `${shop}-${i}.jpg`, productLink: `https://www.${shop}.com/p/${i}`, ...extra }));
+  const list = you.blend([...items('zalando', 16), ...items('otto', 16), ...items('stylight', 4)], [...items('bonprix', 16), ...items('gucci', 4, { foreign: true })]);
+  const shop = (p) => new URL(p.productLink).hostname.split('.')[1];
+  assert.equal(list.length, 56, 'nothing dropped');
+  assert.deepEqual([...new Set(list.slice(0, 22).map(shop))], ['zalando', 'otto', 'bonprix', 'gucci'], 'first round: up to 6 per real shop, local before other countries');
+  assert.deepEqual([...new Set(list.slice(-4).map(shop))], ['stylight'], 'comparison sites last');
+});

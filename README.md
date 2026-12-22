@@ -47,6 +47,9 @@ Keep `.env` private and don't share it. Each search uses your own credit. Result
 - Lens needs a public link to a photo, so photos can't be uploaded from your computer.
 - With a brand filter, You.com also searches the brand's own website (for example gucci.com). The sites are listed in `lib/brand-sites.json`. This works when the site lets You.com read it: Gucci and Louis Vuitton do, Dior and Prada don't yet.
 - On You.com, accessories such as bags, shoes, wallets and belts are filtered out by name and by the shop's section.
+- With no brand searched, You.com also searches each country's main clothing shops (`lib/country-shops.json`), and a page shows up to 6 products from every shop before any shop's 7th, so it spreads across more shops. Nothing is dropped, only ordered. This costs one more You.com search per results page.
+- With a brand searched, results are ordered by authenticity: the brand's own site, official retailers (`lib/brand-sites.json`), other shops naming the brand, other brands, then comparison sites.
+- "More stores" on a You.com product runs one search for its brand and name, and lists other shops whose item name matches, closest first.
 - You.com's first search can take up to 25 seconds.
 - Change `PORT` in `.env` if 4600 is already in use.
 
@@ -80,5 +83,6 @@ Use `searchapi` or `serpapi` instead of `you` to check those; that is 34 paid se
 - `lib/serpapi.mjs`, `lib/searchapi.mjs`, `lib/youcom.mjs`: one file for each source
 - `lib/mappers.mjs`, `lib/filters.mjs`, `lib/cache.mjs`: FitCheck's fields, the filters and saved results
 - `lib/case-studies.json`: the case study numbers, measured on 20 December 2026
+- `lib/brand-sites.json`, `lib/country-shops.json`: brands' own sites, official retailers and each country's main clothing shops
 - `scripts/image-check.mjs`: photo quality for every feed and country
 - `test/`: run with `npm test`. Uses saved samples and no credit

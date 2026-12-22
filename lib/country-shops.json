@@ -1,0 +1,13 @@
+{
+  "note": "Each country's main clothing shops. With no brand searched, You.com also searches these sites and mixes their products in with the rest, for more shops per page. It never limits results to them.",
+  "shops": {
+    "us": ["nordstrom.com", "macys.com", "anthropologie.com", "urbanoutfitters.com", "abercrombie.com", "gap.com", "jcrew.com", "revolve.com", "lulus.com", "target.com", "madewell.com", "express.com", "ae.com", "kohls.com", "bananarepublic.gap.com", "loft.com", "freepeople.com", "everlane.com"],
+    "uk": ["next.co.uk", "marksandspencer.com", "riverisland.com", "johnlewis.com", "boden.com", "whitestuff.com", "selfridges.com", "monsoon.co.uk", "newlook.com", "boohoo.com", "prettylittlething.com", "very.co.uk", "fatface.com", "jigsaw-online.com", "reiss.com", "hobbs.com", "phase-eight.com", "seasaltcornwall.com"],
+    "ca": ["aritzia.com", "simons.ca", "roots.com", "reitmans.com", "ardene.com", "garageclothing.com", "dynamiteclothing.com", "rw-co.com", "lechateau.com", "joefresh.com", "thebay.com", "sportinglife.ca", "mrkt.ca", "frankandoak.com"],
+    "au": ["theiconic.com.au", "countryroad.com.au", "cottonon.com", "myer.com.au", "davidjones.com", "witchery.com.au", "seedheritage.com", "glassons.com", "princesspolly.com", "showpo.com", "sportsgirl.com.au", "forevernew.com.au", "petalandpup.com.au", "decjuba.com.au", "portmans.com.au", "bonds.com.au"],
+    "in": ["myntra.com", "ajio.com", "nykaafashion.com", "tatacliq.com", "libas.in", "biba.in", "wforwoman.com", "westside.com", "uptownie.com", "fabindia.com", "levi.in", "only.in", "veromoda.in", "shoppersstop.com", "lifestylestores.com", "maxfashion.in", "andindia.com", "globaldesi.in"],
+    "ae": ["namshi.com", "6thstreet.com", "ounass.ae", "centrepointstores.com", "maxfashion.com", "splashfashions.com", "ae.hm.com", "stylishop.com", "trendyol.com", "bloomingdales.ae", "brandsforless.com", "noon.com", "mamasandpapas.ae", "sivvi.com"],
+    "fr": ["zalando.fr", "laredoute.fr", "galerieslafayette.com", "printemps.com", "kiabi.com", "promod.fr", "etam.com", "sezane.com", "bonprix.fr", "sandro-paris.com", "maje.com", "jules.com", "celio.com", "cache-cache.fr", "naf-naf.fr", "pimkie.com", "morgandetoi.com", "ba-sh.com"],
+    "de": ["zalando.de", "aboutyou.de", "otto.de", "breuninger.com", "bonprix.de", "heine.de", "peek-cloppenburg.de", "esprit.de", "tom-tailor.de", "s-oliver.de", "c-and-a.com", "orsay.com", "mango.com", "hm.com", "witt-weiden.de", "baur.de", "sheego.de", "street-one.de"]
+  }
+}
