@@ -5,7 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import * as m from '../lib/mappers.mjs';
 import { retryBlocked } from '../lib/cache.mjs';
-import { findRoute, IMAGE_QUERIES, ownSitesFirst, shorterImageQuery, wording } from '../lib/routes.mjs';
+import { findRoute, IMAGE_QUERIES, ownSitesFirst, saleOrder, shorterImageQuery, wording } from '../lib/routes.mjs';
 import * as you from '../lib/youcom.mjs';
 import { shape } from '../lib/serpapi.mjs';
 import { applyFilters, readFilters } from '../lib/filters.mjs';
@@ -196,7 +196,9 @@ test('every provider is asked exactly the same thing', async () => {
   assert.deepEqual([serp.gl, serp.hl, serp.location, serp.start], ['uk', 'en', 'United Kingdom', '40']);
   assert.deepEqual([search.gl, search.hl, search.location, search.page], ['uk', 'en', 'United Kingdom', '2']);
   assert.deepEqual([web.country, web.offset], ['GB', 1]);
-  for (const p of asked) assert.ok(!['price_max', 'sort_by', 'on_sale', 'is_on_sale'].some((k) => k in p));
+  for (const p of asked) assert.ok(!['price_max', 'sort_by'].some((k) => k in p), 'price and sorting are applied after the results come back');
+  // On sale uses each Google source's own switch (SerpApi's is strict, SearchApi's loose); You.com has none.
+  assert.deepEqual([serp.on_sale, search.on_sale, web.on_sale], ['true', 'true', undefined]);
   assert.equal(wording({ sex: 'male' }, 'trending'), 'trending clothing for male');
 });
 test('photo scans: You.com hands them to SearchApi, SerpApi keeps its own', async () => {
@@ -415,4 +417,13 @@ test("You.com: brands from FitCheck's list are recognised in a search, everyday 
   assert.equal(you.brandIn('justfab boots'), 'just fab', 'typed without the space');
   assert.deepEqual(you.brandSites('biba'), ['biba.in']);
   for (const t of ['linen shirt', 'little black dress', 'white linen shirt for men', 'denim jacket', 'summer maxi dress']) assert.equal(you.brandIn(t), null, t);
+});
+
+test('sale items: first in On sale, last in New arrivals and Trending, and never removed', () => {
+  const list = [{ id: 'a', price: 50, oldPrice: 80 }, { id: 'b', price: 40 }, { id: 'c', price: 30, oldPrice: 60 }, { id: 'd', price: 20, oldPrice: null }];
+  const ids = (l) => l.map((p) => p.id).join('');
+  assert.equal(ids(saleOrder(list, 'on-sale')), 'acbd');
+  assert.equal(ids(saleOrder(list, 'new-arrivals')), 'bdac');
+  assert.equal(ids(saleOrder(list, 'trending')), 'bdac');
+  assert.equal(ids(saleOrder(list, undefined)), 'abcd', 'search keeps its order');
 });
