@@ -52,6 +52,9 @@ Keep `.env` private and don't share it. Each search uses your own credit. Result
 - Brands come from FitCheck's brand list (`lib/brands.json`, about 22,600 brands), so any of them typed in a search ("biba kurta") or chosen in the Brand filter counts. Brand names that are everyday words ("White", "Little Black Dress") only count from the Brand filter.
 - Each brand's own website comes from `lib/brand-sites.json` (checked by hand), then `lib/brand-sites-found.json` (found by `scripts/find-brand-sites.mjs`, which tries brandname.com and country endings and keeps only real clothing shops). To rebuild the list from a new FitCheck brand file: `node scripts/build-brands.mjs brands.json`, then `node scripts/find-brand-sites.mjs` (about 3 hours; it found 3,555 sites for 22,626 brands on 23 December 2026).
 - "More stores" on a You.com product runs one search for its brand and name, and lists other shops whose item name matches, closest first.
+- On sale lists discounted products first and uses SerpApi's and SearchApi's own "on sale" switch (SearchApi's is loose, so it fetches a second page when under half is discounted). New arrivals and Trending list sale items last. Nothing is removed.
+- The Colour filter shows only matching products when most results name the colour; otherwise matches come first, since Google often leaves the colour out of the name even when the photo shows it.
+- To measure all of this at once (sale share, colour, own-shop share, portrait photos, gender in feeds): start the demo, then `node scripts/quality-check.mjs you,searchapi,serpapi us,uk,in`.
 - You.com's first search can take up to 25 seconds.
 - Change `PORT` in `.env` if 4600 is already in use.
 
@@ -89,4 +92,5 @@ Use `searchapi` or `serpapi` instead of `you` to check those; that is 34 paid se
 - `lib/case-studies.json`: the case study numbers, measured on 20 December 2026
 - `lib/brand-sites.json`, `lib/country-shops.json`: brands' own sites, official retailers and each country's main clothing shops
 - `scripts/image-check.mjs`: photo quality for every feed and country
+- `scripts/quality-check.mjs`: sale share, colour, own-shop share, portrait photos and gender, per source and country
 - `test/`: run with `npm test`. Uses saved samples and no credit

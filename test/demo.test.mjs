@@ -455,3 +455,11 @@ test('colour filter: strict when most results name the colour, matches first oth
   assert.deepEqual(applyFilters(few, { color: 'blue' }).map((x) => x.id), ['b', 'a', 'c', 'd', 'e'], 'few say it (Google often omits colour): matches first, nothing dropped');
   assert.deepEqual(applyFilters(mostly, { colorHint: 'blue' }).map((x) => x.id), ['a', 'b', 'c', 'd', 'e'], 'a typed colour only ranks');
 });
+
+test('a review count next to a rupee price is not read as the price; euros after the number still are', () => {
+  const card = (slug, name, priceHtml) => `<div><a href="/products/${slug}"><img src="//shop.in/${slug}.jpg" alt="${name}"></a><a href="/products/${slug}?v=1">${name}</a><span>4.2 (46,407)</span> ${priceHtml}</div>`;
+  const inr = `<title>Shop</title>${card('hoodie', 'Zip Hooded Sweatshirt', '<span>₹728</span>')}${card('tee', 'Cotton Crew Tee', '<span>₹449</span>')}${card('dress', 'Linen Midi Dress', '<span>₹1,299</span>')}`;
+  assert.deepEqual(you.toProducts(inr, 'https://shop.in/c/women', 'in').map((p) => p.price), [728, 449, 1299]);
+  const eur = inr.replace(/₹(\d[\d,]*)/g, (_, n) => `${n},00 €`).replace(/shop\.in/g, 'shop.de');
+  assert.deepEqual(you.toProducts(eur, 'https://shop.de/c/damen', 'de').map((p) => p.price), [728, 449, 1299]);
+});
