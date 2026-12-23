@@ -5,7 +5,8 @@ import path from 'node:path';
 import test from 'node:test';
 import * as m from '../lib/mappers.mjs';
 import { retryBlocked } from '../lib/cache.mjs';
-import { findRoute, IMAGE_QUERIES, ownSitesFirst, saleOrder, shorterImageQuery, wording } from '../lib/routes.mjs';
+import { byGender, findRoute, IMAGE_QUERIES, ownSitesFirst, saleOrder, shorterImageQuery, wording } from '../lib/routes.mjs';
+import { sizeOf } from '../lib/image-size.mjs';
 import * as you from '../lib/youcom.mjs';
 import { shape } from '../lib/serpapi.mjs';
 import { applyFilters, readFilters } from '../lib/filters.mjs';
@@ -387,7 +388,7 @@ test("image queries match FitCheck's backend word for word (Shehzad's examples)"
   assert.equal(Q.doppl({ name: 'Zendaya' }), 'Zendaya red carpet full body image recent');
   assert.equal(Q.influencersFeed({ sex: 'female', location: 'in' }), 'women INFLUENCERS India solo fashion full body');
   assert.equal(Q.influencerSearch({ name: 'Komal Pandey' }), 'Komal Pandey Full body solo standing fashion style images recent');
-  assert.equal(Q.celebrities({ location: 'ae' }), 'celebrity red carpet fashion United Arab Emirates full body');
+  assert.equal(Q.celebrities({ location: 'ae', sex: 'male' }), 'male celebrity red carpet fashion United Arab Emirates full body', 'FitCheck wording plus the gender');
   assert.throws(() => Q.fashionWeekSearch({ location: 'us', year: '26' }), /Year/);
   assert.equal(shorterImageQuery('Zendaya red carpet full body image recent'), 'Zendaya red carpet');
 });
@@ -426,4 +427,20 @@ test('sale items: first in On sale, last in New arrivals and Trending, and never
   assert.equal(ids(saleOrder(list, 'new-arrivals')), 'bdac');
   assert.equal(ids(saleOrder(list, 'trending')), 'bdac');
   assert.equal(ids(saleOrder(list, undefined)), 'abcd', 'search keeps its order');
+});
+
+test('photo feeds keep the chosen gender: the other gender is dropped, clear matches first, unclear ones after', () => {
+  const photos = [{ title: 'Ranveer Singh, actor, in a black tuxedo' }, { title: 'Red carpet look of the night' }, { title: 'Deepika Padukone in a sequin gown' }, { title: 'Actress and actor arrive together' }];
+  const women = byGender(photos, { sex: 'female' }, 'events');
+  assert.deepEqual(women.list.map((p) => p.title), ['Deepika Padukone in a sequin gown', 'Actress and actor arrive together', 'Red carpet look of the night']);
+  assert.equal(women.other, 1);
+  assert.deepEqual(byGender(photos, { sex: 'male' }, 'celebrities').list.map((p) => p.title)[0], 'Ranveer Singh, actor, in a black tuxedo');
+  assert.equal(byGender(photos, { sex: 'female' }, 'doppl').list.length, 4, 'name searches are not filtered');
+});
+
+test('photo sizes are read from the first bytes of a PNG or JPEG', () => {
+  const png = Buffer.alloc(33); png.set([0x89, 0x50, 0x4e, 0x47]); png.writeUInt32BE(800, 16); png.writeUInt32BE(1200, 20);
+  assert.deepEqual(sizeOf(png), [800, 1200]);
+  const jpg = Buffer.from([0xff, 0xd8, 0xff, 0xc0, 0x00, 0x11, 0x08, 0x04, 0xb0, 0x03, 0x20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(sizeOf(jpg), [800, 1200]);
 });

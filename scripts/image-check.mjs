@@ -4,6 +4,7 @@
 // reports how many load, how many are portrait and how many are at least 1000 pixels tall.
 // On SearchApi and SerpApi every feed and country is one paid search (48 in all); You.com image search is free for now.
 import { COUNTRIES, findRoute } from '../lib/routes.mjs';
+import { photoSize } from '../lib/image-size.mjs';
 
 const provider = process.argv[2] || 'you';
 const sample = Number(process.argv[3] || 12);
@@ -18,36 +19,7 @@ const FEEDS = {
 // Name searches don't depend on the country, so they run once.
 const ONCE = new Set(['Fashion week search', 'Doppl (Zendaya)']);
 
-/** Width and height from the first bytes of a JPEG, PNG, GIF or WebP file. */
-export function size(b) {
-  if (b[0] === 0x89 && b[1] === 0x50) return [b.readUInt32BE(16), b.readUInt32BE(20)];
-  if (b[0] === 0x47 && b[1] === 0x49) return [b.readUInt16LE(6), b.readUInt16LE(8)];
-  if (b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP') {
-    const kind = b.toString('ascii', 12, 16);
-    if (kind === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
-    if (kind === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
-    if (kind === 'VP8L') { const n = b.readUInt32LE(21); return [1 + (n & 0x3fff), 1 + ((n >> 14) & 0x3fff)]; }
-  }
-  if (b[0] === 0xff && b[1] === 0xd8) {
-    for (let i = 2; i < b.length - 9;) {
-      if (b[i] !== 0xff) { i++; continue; }
-      const m = b[i + 1];
-      if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)];
-      i += 2 + b.readUInt16BE(i + 2);
-    }
-  }
-  return null;
-}
-
-async function measure(url) {
-  try {
-    const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/130 Safari/537.36' }, signal: AbortSignal.timeout(10_000) });
-    if (!r.ok || !/image/.test(r.headers.get('content-type') || '')) return null;
-    return size(Buffer.from(await r.arrayBuffer()));
-  } catch {
-    return null;
-  }
-}
+const measure = (url) => photoSize(url, 10_000);
 
 const rows = [];
 for (const [feed, [route, extra]] of Object.entries(FEEDS)) {

@@ -61,7 +61,7 @@ Five tabs, each with FitCheck's own search words (from its backend), sent the sa
 
 | Tab | Route | Search words |
 |---|---|---|
-| Celebrities | `/api/celebrity/feeds` | celebrity red carpet fashion {country} full body |
+| Celebrities | `/api/celebrity/feeds` | {male/female} celebrity red carpet fashion {country} full body (FitCheck's wording has no gender; added here) |
 | Fashion week | `/api/celebrity/fashion-week-feed` | {gender} {country} fashion week runway show full body recent |
 | | `/api/celebrity/fashion-week/search` | {brand} {season} {year} {location} {gender} fashion week runway show full body, empty filters skipped; or {typed words} fashion week runway show full body |
 | Events | `/api/celebrity/local-events` | {country} {gender} celebrities red carpet event premiere award show full length look |
@@ -69,7 +69,9 @@ Five tabs, each with FitCheck's own search words (from its backend), sent the sa
 | Influencers | `/api/celebrity/local-influencers/feed` | {gender} INFLUENCERS {country} solo fashion full body |
 | | `/api/celebrity/influencers/search` | {name} Full body solo standing fashion style images recent |
 
-Each tab checks photo quality as it loads: photos that won't load are hidden (many sites block their photos on other sites), landscape photos move to the end, and the count shows how many load, are portrait and are at least 1000 pixels tall. When You.com finds nothing for a long wording, it tries once more without filler words such as "full body image recent".
+Only portrait photos are shown. Google is asked for tall, large photos; for You.com the server reads each photo's size and keeps only portrait photos at least 700 pixels tall that load. When fewer than 24 are left, one more You.com search with "full length" wording tops the feed up. When You.com finds nothing for a long wording, it tries once more without filler words such as "full body image recent".
+
+Feeds keep to the chosen gender (Women/Men): a photo whose title clearly names the other gender (actor, tuxedo, gown, actress…) is dropped, clear matches come first and unclear ones follow. Name searches (Doppl, influencer by name) aren't filtered.
 
 To check every feed in every country at once:
 
