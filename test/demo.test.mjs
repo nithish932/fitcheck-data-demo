@@ -444,3 +444,14 @@ test('photo sizes are read from the first bytes of a PNG or JPEG', () => {
   const jpg = Buffer.from([0xff, 0xd8, 0xff, 0xc0, 0x00, 0x11, 0x08, 0x04, 0xb0, 0x03, 0x20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
   assert.deepEqual(sizeOf(jpg), [800, 1200]);
 });
+
+test('colour filter: strict when most results name the colour, matches first otherwise, and applied before sorting', async () => {
+  const { applyFilters } = await import('../lib/filters.mjs');
+  const p = (id, title, price = 10) => ({ id, title, price });
+  const mostly = [p('a', 'Navy linen shirt', 30), p('b', 'Sky blue shirt', 10), p('c', 'Cobalt shirt', 20), p('d', 'Blue oxford', 40), p('e', 'White shirt', 5)];
+  assert.deepEqual(applyFilters(mostly, { color: 'blue' }).map((x) => x.id), ['a', 'b', 'c', 'd'], 'most say blue: the white one is dropped');
+  assert.deepEqual(applyFilters(mostly, { color: 'blue', sort: 'price_low' }).map((x) => x.id), ['b', 'c', 'a', 'd'], 'colour still applies with a sort');
+  const few = [p('a', 'Shirt'), p('b', 'Blue shirt'), p('c', 'Tee'), p('d', 'Polo'), p('e', 'Top')];
+  assert.deepEqual(applyFilters(few, { color: 'blue' }).map((x) => x.id), ['b', 'a', 'c', 'd', 'e'], 'few say it (Google often omits colour): matches first, nothing dropped');
+  assert.deepEqual(applyFilters(mostly, { colorHint: 'blue' }).map((x) => x.id), ['a', 'b', 'c', 'd', 'e'], 'a typed colour only ranks');
+});
