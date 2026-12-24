@@ -1,24 +1,244 @@
 {
  "note": "The brand's own shop websites. Brands not listed are guessed as brandname.com.",
  "retailers_note": "Official luxury retailers. With a brand searched, their items of that brand come right after the brand's own site.",
- "retailers": ["farfetch.com", "net-a-porter.com", "mrporter.com", "theoutnet.com", "mytheresa.com", "matchesfashion.com", "ssense.com", "saksfifthavenue.com", "neimanmarcus.com", "bergdorfgoodman.com", "nordstrom.com", "bloomingdales.com", "bloomingdales.ae", "harrods.com", "selfridges.com", "harveynichols.com", "libertylondon.com", "brownsfashion.com", "luisaviaroma.com", "24s.com", "yoox.com", "modaoperandi.com", "galerieslafayette.com", "printemps.com", "kadewe.de", "breuninger.com", "lanecrawford.com", "davidjones.com", "holtrenfrew.com", "ounass.ae", "ounass.com", "levelshoes.com", "tatacliq.com", "forwardbyelyse.com", "fwrd.com", "revolve.com", "shopbop.com"],
+ "retailers": [
+  "farfetch.com",
+  "net-a-porter.com",
+  "mrporter.com",
+  "theoutnet.com",
+  "mytheresa.com",
+  "matchesfashion.com",
+  "ssense.com",
+  "saksfifthavenue.com",
+  "neimanmarcus.com",
+  "bergdorfgoodman.com",
+  "nordstrom.com",
+  "bloomingdales.com",
+  "bloomingdales.ae",
+  "harrods.com",
+  "selfridges.com",
+  "harveynichols.com",
+  "libertylondon.com",
+  "brownsfashion.com",
+  "luisaviaroma.com",
+  "24s.com",
+  "yoox.com",
+  "modaoperandi.com",
+  "galerieslafayette.com",
+  "printemps.com",
+  "kadewe.de",
+  "breuninger.com",
+  "lanecrawford.com",
+  "davidjones.com",
+  "holtrenfrew.com",
+  "ounass.ae",
+  "ounass.com",
+  "levelshoes.com",
+  "tatacliq.com",
+  "forwardbyelyse.com",
+  "fwrd.com",
+  "revolve.com",
+  "shopbop.com",
+  "aashniandco.com",
+  "perniaspopupshop.com",
+  "ogaan.com",
+  "ensembleindia.com",
+  "azafashions.com",
+  "carmaonlineshop.com"
+ ],
+ "secondhand_note": "Second-hand and rental shops: kept, but listed after shops selling new items.",
+ "secondhand": [
+  "jolicloset.com",
+  "shoponpickle.com",
+  "myalmari.in",
+  "flyrobe.com",
+  "rentitbae.com",
+  "hurrcollective.com",
+  "byrotation.com",
+  "renttherunway.com",
+  "nuuly.com",
+  "armoiredc.com",
+  "thredup.com",
+  "fashionphile.com",
+  "vestiairecollective.com",
+  "therealreal.com",
+  "rebag.com",
+  "luxurypromise.com",
+  "designerexchange.com",
+  "secondhandluxury.in",
+  "confidentialcouture.com"
+ ],
  "sites": {
-  "global desi": ["globaldesi.in"],
-  "libas": ["libas.in"],
-  "w for woman": ["wforwoman.com"],
-  "fabindia": ["fabindia.com"],
-  "staud": ["staud.clothing"],
-  "sezane": ["sezane.com"],
-  "biba": ["biba.in"],
-  "gucci": ["gucci.com"], "louis vuitton": ["louisvuitton.com"], "chanel": ["chanel.com"], "dior": ["dior.com"], "hermes": ["hermes.com"],
-  "prada": ["prada.com"], "miu miu": ["miumiu.com"], "saint laurent": ["ysl.com"], "ysl": ["ysl.com"], "bottega veneta": ["bottegaveneta.com"],
-  "burberry": ["burberry.com"], "balenciaga": ["balenciaga.com"], "valentino": ["valentino.com"], "celine": ["celine.com"], "loewe": ["loewe.com"],
-  "fendi": ["fendi.com"], "givenchy": ["givenchy.com"], "versace": ["versace.com"], "moncler": ["moncler.com"], "max mara": ["maxmara.com"],
-  "alexander mcqueen": ["alexandermcqueen.com"], "jacquemus": ["jacquemus.com"], "isabel marant": ["isabelmarant.com"], "zimmermann": ["zimmermann.com"],
-  "loro piana": ["loropiana.com"], "brunello cucinelli": ["brunellocucinelli.com"], "the row": ["therow.com"], "toteme": ["toteme.com"], "ganni": ["ganni.com"],
-  "acne studios": ["acnestudios.com"], "hugo boss": ["hugoboss.com"], "boss": ["hugoboss.com"], "ralph lauren": ["ralphlauren.com"], "tommy hilfiger": ["tommy.com"],
-  "calvin klein": ["calvinklein.com"], "h&m": ["hm.com"], "zara": ["zara.com"], "mango": ["mango.com"], "uniqlo": ["uniqlo.com"], "cos": ["cos.com"],
-  "arket": ["arket.com"], "& other stories": ["stories.com"], "massimo dutti": ["massimodutti.com"], "reformation": ["thereformation.com"],
-  "primark": ["primark.com"], "levi's": ["levi.com"], "nike": ["nike.com"], "adidas": ["adidas.com"], "sandro": ["sandro-paris.com"], "maje": ["maje.com"]
+  "global desi": [
+   "globaldesi.in"
+  ],
+  "libas": [
+   "libas.in"
+  ],
+  "w for woman": [
+   "wforwoman.com"
+  ],
+  "fabindia": [
+   "fabindia.com"
+  ],
+  "staud": [
+   "staud.clothing"
+  ],
+  "sezane": [
+   "sezane.com"
+  ],
+  "biba": [
+   "biba.in"
+  ],
+  "gucci": [
+   "gucci.com"
+  ],
+  "louis vuitton": [
+   "louisvuitton.com"
+  ],
+  "chanel": [
+   "chanel.com"
+  ],
+  "dior": [
+   "dior.com"
+  ],
+  "hermes": [
+   "hermes.com"
+  ],
+  "prada": [
+   "prada.com"
+  ],
+  "miu miu": [
+   "miumiu.com"
+  ],
+  "saint laurent": [
+   "ysl.com"
+  ],
+  "ysl": [
+   "ysl.com"
+  ],
+  "bottega veneta": [
+   "bottegaveneta.com"
+  ],
+  "burberry": [
+   "burberry.com"
+  ],
+  "balenciaga": [
+   "balenciaga.com"
+  ],
+  "valentino": [
+   "valentino.com"
+  ],
+  "celine": [
+   "celine.com"
+  ],
+  "loewe": [
+   "loewe.com"
+  ],
+  "fendi": [
+   "fendi.com"
+  ],
+  "givenchy": [
+   "givenchy.com"
+  ],
+  "versace": [
+   "versace.com"
+  ],
+  "moncler": [
+   "moncler.com"
+  ],
+  "max mara": [
+   "maxmara.com"
+  ],
+  "alexander mcqueen": [
+   "alexandermcqueen.com"
+  ],
+  "jacquemus": [
+   "jacquemus.com"
+  ],
+  "isabel marant": [
+   "isabelmarant.com"
+  ],
+  "zimmermann": [
+   "zimmermann.com"
+  ],
+  "loro piana": [
+   "loropiana.com"
+  ],
+  "brunello cucinelli": [
+   "brunellocucinelli.com"
+  ],
+  "the row": [
+   "therow.com"
+  ],
+  "toteme": [
+   "toteme.com"
+  ],
+  "ganni": [
+   "ganni.com"
+  ],
+  "acne studios": [
+   "acnestudios.com"
+  ],
+  "hugo boss": [
+   "hugoboss.com"
+  ],
+  "boss": [
+   "hugoboss.com"
+  ],
+  "ralph lauren": [
+   "ralphlauren.com"
+  ],
+  "tommy hilfiger": [
+   "tommy.com"
+  ],
+  "calvin klein": [
+   "calvinklein.com"
+  ],
+  "h&m": [
+   "hm.com"
+  ],
+  "zara": [
+   "zara.com"
+  ],
+  "mango": [
+   "mango.com"
+  ],
+  "uniqlo": [
+   "uniqlo.com"
+  ],
+  "cos": [
+   "cos.com"
+  ],
+  "arket": [
+   "arket.com"
+  ],
+  "& other stories": [
+   "stories.com"
+  ],
+  "massimo dutti": [
+   "massimodutti.com"
+  ],
+  "reformation": [
+   "thereformation.com"
+  ],
+  "primark": [
+   "primark.com"
+  ],
+  "levi's": [
+   "levi.com"
+  ],
+  "nike": [
+   "nike.com"
+  ],
+  "adidas": [
+   "adidas.com"
+  ],
+  "sandro": [
+   "sandro-paris.com"
+  ],
+  "maje": [
+   "maje.com"
+  ]
  }
 }
