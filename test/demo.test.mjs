@@ -474,3 +474,12 @@ test('search: products closest to the typed words come first, nothing removed', 
   assert.deepEqual(byTypedWords(list, 'red valentino dress').map((p) => p.id), ['d', 'b', 'c', 'a']);
   assert.deepEqual(byTypedWords(list, '').map((p) => p.id), ['a', 'b', 'c', 'd']);
 });
+
+test('colour filter on You.com shows only products that name the colour', async () => {
+  const { applyFilters } = await import('../lib/filters.mjs');
+  const p = (id, title) => ({ id, title, price: 10 });
+  const list = [p('a', 'Red mini dress'), p('b', 'Black dress'), p('c', 'Red midi'), p('d', 'Grey dress'), p('e', 'Red top'), p('f', 'White dress'), p('g', 'Red skirt'), p('h', 'Blue dress'), p('i', 'Navy dress'), p('j', 'Green dress')];
+  assert.deepEqual(applyFilters(list, { color: 'red', strictColour: true }).map((x) => x.id), ['a', 'c', 'e', 'g']);
+  assert.equal(applyFilters(list, { color: 'red' }).length, 10, 'Google (names often omit colour): matches first, rest kept');
+  assert.deepEqual(applyFilters(list.slice(0, 2), { color: 'red', strictColour: true }).map((x) => x.id), ['a'], 'even when few match');
+});
