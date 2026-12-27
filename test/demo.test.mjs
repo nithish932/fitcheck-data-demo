@@ -5,7 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import * as m from '../lib/mappers.mjs';
 import { retryBlocked } from '../lib/cache.mjs';
-import { byGender, findRoute, IMAGE_QUERIES, ownSitesFirst, saleOrder, shorterImageQuery, wording } from '../lib/routes.mjs';
+import { byGender, byTypedWords, findRoute, IMAGE_QUERIES, ownSitesFirst, saleOrder, shorterImageQuery, wording } from '../lib/routes.mjs';
 import { sizeOf } from '../lib/image-size.mjs';
 import * as you from '../lib/youcom.mjs';
 import { shape } from '../lib/serpapi.mjs';
@@ -358,7 +358,7 @@ test('You.com: products in another currency are kept after local ones, and a pri
   }
 });
 
-test('You.com: with a brand searched, the brand site and official retailers come first, copies and others after', async () => {
+test('You.com: feeds rank a brand by authenticity; a search keeps You.com\'s order', async () => {
   const real = globalThis.fetch;
   const before = process.env.YOUCOM_KEY;
   process.env.YOUCOM_KEY = 'k';
@@ -367,11 +367,16 @@ test('You.com: with a brand searched, the brand site and official retailers come
     shop('https://www.fashiola.in/gucci', 'Gucci red silk shirt', 'INR'), shop('https://www.net-a-porter.com/en-us/gucci', 'Gucci logo shirt'), shop('https://www.gucci.com/us/en/ca/men', 'Gucci silk shirt')];
   globalThis.fetch = async () => Response.json({ results: { web } });
   try {
-    const q = { provider: 'you', sex: 'male', location: 'in', query: `Gucci red shirt ${process.pid}` };
-    const { body } = await findRoute('GET /api/products/search', q)(q);
+    // A feed with the Brand filter ranks by authenticity.
+    const q = { provider: 'you', sex: 'male', location: 'in', brands: 'Gucci' };
+    const { body } = await findRoute('GET /api/products/feed/trending', q)(q);
     const order = [...new Set(body.products.map((p) => new URL(p.productLink).hostname.replace('www.', '')))];
-    assert.deepEqual(order, ['gucci.com', 'net-a-porter.com', 'sharkshirts.in', 'veromoda.in', 'fashiola.in']);
-    assert.equal(body.products.length, 15, 'nothing is removed');
+    assert.deepEqual(order.slice(0, 2), ['gucci.com', 'net-a-porter.com'], 'brand site, then official retailers');
+    assert.ok(order.indexOf('fashiola.in') === order.length - 1, 'comparison sites last');
+    // A search shows what was typed, in You.com's order: no ranking, nothing extra searched.
+    const s = { provider: 'you', sex: 'male', location: 'in', query: `Gucci red shirt ${process.pid}` };
+    const found = (await findRoute('GET /api/products/search', s)(s)).body.products;
+    assert.equal(new URL(found[0].productLink).hostname, 'www.sharkshirts.in', 'search keeps the order the shops came back in');
   } finally {
     globalThis.fetch = real;
     before === undefined ? delete process.env.YOUCOM_KEY : (process.env.YOUCOM_KEY = before);
@@ -462,4 +467,10 @@ test('a review count next to a rupee price is not read as the price; euros after
   assert.deepEqual(you.toProducts(inr, 'https://shop.in/c/women', 'in').map((p) => p.price), [728, 449, 1299]);
   const eur = inr.replace(/₹(\d[\d,]*)/g, (_, n) => `${n},00 €`).replace(/shop\.in/g, 'shop.de');
   assert.deepEqual(you.toProducts(eur, 'https://shop.de/c/damen', 'de').map((p) => p.price), [728, 449, 1299]);
+});
+
+test('search: products closest to the typed words come first, nothing removed', () => {
+  const list = [{ id: 'a', title: 'Ribbed v-neck top and shorts set' }, { id: 'b', title: 'Valentino Short Georgette Dress' }, { id: 'c', title: 'Star lace maxi dresses' }, { id: 'd', title: 'Red Valentino cherry-print dress' }];
+  assert.deepEqual(byTypedWords(list, 'red valentino dress').map((p) => p.id), ['d', 'b', 'c', 'a']);
+  assert.deepEqual(byTypedWords(list, '').map((p) => p.id), ['a', 'b', 'c', 'd']);
 });
